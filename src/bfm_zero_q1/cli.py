@@ -19,7 +19,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--motion-file", type=Path, help="Q1 expert PKL in HumanoidVerse format")
-    parser.add_argument("--robot-usd", type=Path)
+    parser.add_argument("--robot-usd", type=Path, help="Q1 USD asset, optionally replacing the saved asset on resume")
     parser.add_argument("--device")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--num-envs", type=int)
@@ -40,7 +40,7 @@ def main():
     resumed = None
     if args.resume is not None:
         if args.env_steps is None or args.smoke or any(
-            value is not None for value in (args.config, args.motion_file, args.robot_usd, args.num_envs, args.seed, args.updates)
+            value is not None for value in (args.config, args.motion_file, args.num_envs, args.seed, args.updates)
         ):
             parser.error("--resume requires --env-steps and uses the saved recipe.")
         cfg, preset, updates, resources, resumed = load_resume_recipe(args)

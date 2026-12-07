@@ -63,6 +63,7 @@ class G1Simulation:
         self.last_action = np.zeros(n, dtype=np.float32)
         self.history = np.zeros((4, 3 * n + 6), dtype=np.float32)
         self.torque = np.zeros(n)
+        self.substep_observer = None
 
     def _descendants(self, parent):
         result = {parent}
@@ -168,6 +169,8 @@ class G1Simulation:
             ).clip(-self.torque_limits, self.torque_limits)
             self.data.ctrl[self.actuators] = self.torque
             mj.mj_step(self.model, self.data)
+            if self.substep_observer is not None:
+                self.substep_observer(self)
             accumulated_load += self._ground_load()
         mj.mj_forward(self.model, self.data)
         return self.posture(accumulated_load / self.substeps)

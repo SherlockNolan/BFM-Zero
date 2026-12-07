@@ -1,10 +1,11 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
 from bfm_zero_q1.recipe import environment_budget, load_recipe
-from bfm_zero_q1.resume import resumed_budget, stage_checkpoint
+from bfm_zero_q1.resume import Resume, resumed_budget, stage_checkpoint
 
 
 class OnlineBudgetTests(unittest.TestCase):
@@ -52,10 +53,27 @@ class OnlineBudgetTests(unittest.TestCase):
             original.write_text('{"time": 120}')
             run = root / "resume"
             run.mkdir()
-            copied = stage_checkpoint(SimpleNamespace(source_run=parent, checkpoint=checkpoint), run)
+            copied = stage_checkpoint(Resume(parent, checkpoint, 120, 4, 128), run)
             self.assertEqual(copied["train_status.json"]["bytes"], original.stat().st_size)
             self.assertEqual((run / "config.json").read_text(), "{}")
             replica = run / "checkpoint" / "train_status.json"
             self.assertEqual(replica.read_text(), original.read_text())
             replica.write_text('{"time": 128}')
             self.assertEqual(original.read_text(), '{"time": 120}')
+
+    def test_resume_asset_override_modifies_only_new_run_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            parent = root / "parent"
+            checkpoint = parent / "checkpoint"
+            checkpoint.mkdir(parents=True)
+            original = {"env": {"hydra_overrides": ["robot=q1/q1_22dof", "robot.asset.usd_file=/q1.usd"]}, "online_parallel_envs": 4096}
+            (parent / "config.json").write_text(json.dumps(original))
+            run = root / "resume"
+            run.mkdir()
+            usd = root / "q1_repaired.usda"
+            stage_checkpoint(Resume(parent, checkpoint, 120, 4, 128, usd), run)
+            self.assertEqual(json.loads((parent / "config.json").read_text()), original)
+            adapted = json.loads((run / "config.json").read_text())
+            self.assertEqual(adapted["env"]["hydra_overrides"], ["robot=q1/q1_22dof", f"robot.asset.usd_file={usd}"])
+            self.assertEqual(adapted["online_parallel_envs"], original["online_parallel_envs"])

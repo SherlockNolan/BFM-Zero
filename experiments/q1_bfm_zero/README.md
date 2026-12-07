@@ -63,3 +63,5 @@ PYTHONUTF8=1 CUDA_DEVICE_ORDER=PCI_BUS_ID OMNI_KIT_ACCEPT_EULA=YES \
 ```
 
 The target rounds up to a complete parallel environment step. The new run records the requested target and source file hashes. Allow room for the two full checkpoints needed when publishing a new snapshot atomically.
+
+To resume with an updated collision USD, add `--robot-usd /absolute/path/to/q1_repaired.usda`. The new run records both assets and changes the single USD override in its own copy of the configuration. The original run and checkpoint stay available. The saved replay includes interactions with the original collision geometry and is replaced as new transitions fill the buffer.

@@ -1,0 +1,17 @@
+margin_m: 0.015
+force_threshold_n: 1.0
+replay_margins_m: [0.012, 0.024]
+replay_penalty_weights: [0.75, 2.5]
+calibration:
+  flat: [2, 3]
+  slope: [4]
+  rough: [4]
+  blocks: [4]
+  slope_rough: [4]
+holdout_levels: [5, 10]
+max_calibration_success_loss: 1
+min_narrow_fraction: 0.7
+objectives:
+  clearance_only: {clearance: 4.0, contact: 0.0}
+  contact_only: {clearance: 0.0, contact: 4.0}
+  clearance_contact: {clearance: 3.0, contact: 3.0}

@@ -1,0 +1,21 @@
+calibration:
+  flat: [2, 3]
+  slope: [4]
+  rough: [4]
+  blocks: [4]
+  slope_rough: [4]
+holdout_levels: [5, 10]
+max_calibration_success_loss: 1
+min_narrow_fraction: 0.7
+palm_min_load_bw: 0.08
+palm_hold_s: 0.10
+palm_rise_m: 0.04
+palm_rise_window_s: 0.55
+low_pelvis_height_m: 0.31
+air_max_foot_load_bw: 0.12
+air_swing_limit_m_s: 0.85
+roll_yaw_limit_rad_s: 1.8
+objectives:
+  palm_only: {palm: 2.5, transfer: 0.75, swing: 0.0, rotation: 0.0}
+  motion_only: {palm: 0.0, transfer: 0.0, swing: 3.0, rotation: 2.0}
+  palm_control: {palm: 2.5, transfer: 0.75, swing: 3.0, rotation: 2.0}

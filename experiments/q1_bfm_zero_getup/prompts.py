@@ -18,7 +18,7 @@ CONFIG = Path(__file__).resolve().parent / "configs/shaping.yaml"
 ROBOT = ROOT / "humanoidverse/config/robot/q1/q1_22dof.yaml"
 
 
-def build(assets, config):
+def build(assets, config, *, support_weight=None):
     with np.load(assets / "successor_states.npz") as replay:
         obs, qpos, features = (replay[k] for k in ("privileged", "qpos", "embedding"))
     cfg = config["evaluation"]["inference"]
@@ -71,6 +71,10 @@ def build(assets, config):
     knee = qpos[:, knees].max(axis=1)
     bend = 0.15 + 0.85 * np.clip((knee - 0.48) / 1.1, 0, 1)
     compact = np.exp(-spread - 0.5 * (np.maximum(hip - 0.65, 0) / 0.25) ** 2) * bend
+    if support_weight is not None:
+        if support_weight.shape != compact.shape:
+            raise ValueError("Expected one support weight per replay successor")
+        compact *= support_weight
     # Distal forearm points from the elbow-link frames. Contact forces are
     # measured by MuJoCo when selecting a schedule, not inferred from replay.
     hand = position[:, [17, 21]] + 0.204 * rotation[:, [18, 22], :3] - 0.01 * rotation[:, [18, 22], 3:]

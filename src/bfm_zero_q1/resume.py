@@ -17,9 +17,10 @@ class Resume:
     environment_steps: int
     learner_updates: int
     requested_environment_steps: int
+    robot_usd_override: Path | None = None
 
     def provenance(self):
-        return {
+        result = {
             "source_run": str(self.source_run),
             "checkpoint": str(self.checkpoint),
             "environment_steps": self.environment_steps,
@@ -28,6 +29,16 @@ class Resume:
             "restored": ["model", "optimizers", "online_replay", "environment_step"],
             "reset": ["simulator_state", "rng_state", "rollout_context", "expert_priorities", "latent_sample_buffer"],
         }
+        if self.robot_usd_override is not None:
+            result["robot_usd_override"] = str(self.robot_usd_override)
+        return result
+
+
+def _replace_robot_usd(overrides, usd):
+    prefix = "robot.asset.usd_file="
+    if sum(value.startswith(prefix) for value in overrides) != 1:
+        raise ValueError("The saved Q1 recipe must have one explicit robot USD.")
+    return [f"{prefix}{usd}" if value.startswith(prefix) else value for value in overrides]
 
 
 def resumed_budget(start, target, *, num_envs, seed_steps, update_every, updates_per_tick):
@@ -70,7 +81,8 @@ def load_resume_recipe(args):
     cfg = TrainConfig.model_validate_json(preset.read_text())
     if cfg.agent.name != "FBcprAuxAgent" or cfg.agent.model.archi.z_dim != 256:
         raise ValueError("Expected the Q1 FB-CPR-Aux model with z_dim=256.")
-    restored = Resume(source_run, checkpoint, status["time"], _learner_count(source_run, status), args.env_steps)
+    usd = args.robot_usd.resolve(strict=True) if args.robot_usd is not None else None
+    restored = Resume(source_run, checkpoint, status["time"], _learner_count(source_run, status), args.env_steps, usd)
     step_limit, new_updates = resumed_budget(
         restored.environment_steps, args.env_steps, num_envs=cfg.online_parallel_envs,
         seed_steps=cfg.num_seed_steps, update_every=cfg.update_agent_every, updates_per_tick=cfg.num_agent_updates,
@@ -83,6 +95,14 @@ def load_resume_recipe(args):
     for key, value in resources.items():
         if value["sha256"] != metadata["resources"][key]["sha256"]:
             raise ValueError(f"Source training resource changed: {value['path']}")
+    if usd is not None:
+        # Validate the original recipe first and preserve the source USD and its layers.
+        overrides = _replace_robot_usd(cfg.env.hydra_overrides, usd)
+        cfg = cfg.model_copy(update={"env": cfg.env.model_copy(update={"hydra_overrides": overrides})})
+        resources["parent_robot_usd"] = resources["robot_usd"]
+        resources["robot_usd"] = file_identity(usd)
+        for layer in sorted((usd.parent / "configuration").glob("*.usd*")):
+            resources[f"resume_usd_layer/{layer.name}"] = file_identity(layer)
     return cfg, preset, restored.learner_updates + new_updates, resources, restored
 
 
@@ -105,6 +125,14 @@ def stage_checkpoint(restored, run):
     with tempfile.TemporaryDirectory(prefix=".resume-", dir=run) as temp:
         staging = Path(temp) / "checkpoint"
         shutil.copytree(restored.checkpoint, staging, copy_function=copy_file)
-        shutil.copyfile(restored.source_run / "config.json", run / "config.json")
+        source_config = restored.source_run / "config.json"
+        staged_config = run / "config.json"
+        if restored.robot_usd_override is None:
+            shutil.copyfile(source_config, staged_config)
+        else:
+            values = json.loads(source_config.read_text())
+            env = values["env"]
+            env["hydra_overrides"] = _replace_robot_usd(env["hydra_overrides"], restored.robot_usd_override)
+            staged_config.write_text(json.dumps(values, indent=4) + "\n")
         staging.replace(run / "checkpoint")
     return identities
