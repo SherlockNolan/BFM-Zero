@@ -16,6 +16,7 @@ class Posture:
     foot_load: tuple[float, float]
     other_load: float
     head_load: float
+    hand_load: tuple[float, float] = (0.0, 0.0)
 
 
 def potential(pelvis_height, head_height, torso_up, goals):

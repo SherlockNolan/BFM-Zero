@@ -45,6 +45,8 @@ class G1Simulation:
         self.floor = model.geom("floor").id
         self.body_weight = model.body_mass.sum() * abs(model.opt.gravity[2])
         self.foot_index = {body: i for i, foot in enumerate(self.feet) for body in self._descendants(foot)}
+        wrists = [model.body(f"{side}_wrist_yaw_link").id for side in ("left", "right")]
+        self.hand_index = {body: i for i, wrist in enumerate(wrists, start=4) for body in self._descendants(wrist)}
         self.last_action = np.zeros(29, dtype=np.float32)
         self.history = np.zeros((4, 93), dtype=np.float32)
         self.torque = np.zeros(29)
@@ -57,7 +59,7 @@ class G1Simulation:
         return result
 
     def _ground_load(self):
-        load = np.zeros(4)
+        load = np.zeros(6)
         force = np.empty(6)
         for index in range(self.data.ncon):
             contact = self.data.contact[index]
@@ -71,6 +73,8 @@ class G1Simulation:
                 load[self.foot_index[body]] += vertical
             else:
                 load[2] += vertical
+                if body in self.hand_index:
+                    load[self.hand_index[body]] += vertical
                 if np.linalg.norm(contact.pos - self.data.xpos[self.head]) < 0.16:
                     load[3] += vertical
         return load / self.body_weight
@@ -92,6 +96,7 @@ class G1Simulation:
             (float(load[0]), float(load[1])),
             float(load[2]),
             float(load[3]),
+            (float(load[4]), float(load[5])),
         )
 
     def policy_input(self, latent):
@@ -122,7 +127,7 @@ class G1Simulation:
     def step(self, action):
         self.last_action[:] = np.clip(action, -1, 1) * self.action_rescale
         target = np.clip(self.home + self.last_action * self.action_scale, *self.position_limits)
-        accumulated_load = np.zeros(4)
+        accumulated_load = np.zeros(6)
         for _ in range(self.substeps):
             self.torque[:] = (
                 self.kp * (target - self.data.qpos[self.qidx])

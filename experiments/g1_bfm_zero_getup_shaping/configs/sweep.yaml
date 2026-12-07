@@ -1,0 +1,44 @@
+evaluation: experiments/g1_bfm_zero_getup/configs/eval.yaml
+style:
+  low_height_m: [0.21, 0.67]
+  lateral_limit_m: 0.48
+  planar_limit_m: 0.66
+  hip_roll_limit_rad: 0.72
+  lateral_scale_m: 0.30
+  planar_scale_m: 0.35
+  hip_roll_scale_rad: 0.40
+  lateral_cost_per_s: 0.8
+  planar_cost_per_s: 0.5
+  hip_roll_cost_per_s: 0.6
+  root_spin_limit_rad_s: 3.5
+  root_spin_cost_per_s: 0.10
+  action_change_cost_per_s: 0.4
+  hand_min_bw: 0.09
+  hand_min_seconds: 0.10
+  hand_max_height_m: 0.51
+  hand_rise_window_seconds: 0.55
+  hand_rise_m: 0.065
+  hand_bonus: 1.0
+  transfer_min_feet_bw: 0.65
+  transfer_bonus: 0.5
+  max_narrow_planar_m: 0.80
+  max_narrow_lateral_m: 0.65
+  max_narrow_hip_roll_rad: 1.0
+prompt_sweep:
+  stance_strengths: [0.5, 1.5, 4.0]
+  transition_weights: [0.0, 0.15, 0.35, 0.65]
+  phase_blends: [0.5, 1.0]
+  phase_seconds: [0.5, 1.0]
+  phase_switch_height_m: 0.46
+  intermediate:
+    heights_m: [0.23, 0.36, 0.48]
+    durations_s: [0.8, 1.8]
+    width_target_m: 0.30
+    hip_roll_budget_rad: 0.55
+    middle_durations_s: [0.6, 1.3]
+latent_search:
+  candidates_per_mode: 14
+  elite: 4
+  perturbation_norms: [4.5, 2.8, 1.6]
+  phase_seconds_range: [0.35, 2.0]
+  phase_switch_height_range_m: [0.28, 0.60]

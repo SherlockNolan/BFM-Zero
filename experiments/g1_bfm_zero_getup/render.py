@@ -25,12 +25,13 @@ def draw_label(frame, label, time, hold, hold_seconds):
     return np.asarray(image)
 
 
-def render(run, assets, pose, case, method, output):
+def render(run, assets, pose, case, method, output, baseline="official_stand"):
     config = yaml.safe_load((run / "config.yaml").read_text())
+    config = config.get("evaluation", config)
     dt = config["control_dt"]
     hold_seconds = config["hold_seconds"]
     with np.load(run / "trajectories.npz") as traces:
-        keys = [f"{name}__{pose}__{case:02d}" for name in ("official_stand", method)]
+        keys = [f"{name}__{pose}__{case:02d}" for name in (baseline, method)]
         qpos = [traces[f"{key}__qpos"] for key in keys]
         scores = [traces[f"{key}__scalars"] for key in keys]
     np.testing.assert_array_equal(qpos[0][0], qpos[1][0])
@@ -44,7 +45,12 @@ def render(run, assets, pose, case, method, output):
     camera.elevation = -17
     option = mj.MjvOption()
     option.sitegroup[:] = 0
-    labels = ("Official stand latent", "Get-up reward latent")
+    titles = {
+        "official_stand": "Official stand latent",
+        "getup_reward": "Get-up reward latent",
+        "shaped_getup": "Shaped get-up",
+    }
+    labels = [titles.get(name, name) for name in (baseline, method)]
     output.parent.mkdir(parents=True, exist_ok=True)
     fps = 25
     stride = round(1 / (fps * dt))
@@ -72,7 +78,8 @@ if __name__ == "__main__":
     parser.add_argument("--pose", default="supine")
     parser.add_argument("--case", type=int, default=0)
     parser.add_argument("--method", default="getup_reward")
+    parser.add_argument("--baseline", default="official_stand")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     output = args.output or args.run / "videos" / f"{args.pose}_{args.case:02d}.mp4"
-    render(args.run, args.assets, args.pose, args.case, args.method, output)
+    render(args.run, args.assets, args.pose, args.case, args.method, output, args.baseline)

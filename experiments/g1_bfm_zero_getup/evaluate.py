@@ -14,7 +14,8 @@ import numpy as np
 import onnxruntime as ort
 import yaml
 
-from .reward import inference_reward, is_standing, potential, step_reward
+from .reward import inference_reward
+from .rollout import GetUpEpisode
 from .simulation import G1Simulation, POSE_AXES
 
 
@@ -61,61 +62,17 @@ def load_latents(directory, config):
 
 
 def run_episode(model, control, cfg, actor, method, latent, family, case, qpos):
-    sim = G1Simulation(model, control, cfg)
-    pose = sim.reset(qpos)
-    steps = round(cfg["horizon_seconds"] / cfg["control_dt"])
-    held_steps = round(cfg["hold_seconds"] / cfg["control_dt"])
-    initial_height = pose.pelvis_height
-    previous_phi = potential(pose.pelvis_height, pose.head_height, pose.torso_up, cfg["inference"])
-    trace = [sim.data.qpos.copy()]
-    series = [[pose.pelvis_height, pose.head_height, pose.torso_up, *pose.foot_load, 0, 0.0]]
-    hold = longest = 0
-    success = headstand = invalid = False
-    return_sum = 0.0
-    high = pose.pelvis_height
-
-    for step in range(1, steps + 1):
-        action, = actor.run(["action"], {"actor_obs": sim.policy_input(latent)})
-        if np.isfinite(action).all():
-            pose = sim.step(action[0])
-            invalid = not (
-                np.isfinite(sim.data.qpos).all() and np.isfinite(sim.data.qvel).all()
-                and np.isclose(sim.data.time, step * cfg["control_dt"], rtol=0, atol=1e-6)
-            )
-        else:
-            invalid = True
-        standing = not invalid and is_standing(pose, cfg["standing"])
-        hold = hold + 1 if standing else 0
-        longest = max(longest, hold)
-        high = max(high, pose.pelvis_height)
-        new_headstand = (
-            not headstand and pose.torso_up < -0.5
-            and pose.pelvis_height - pose.head_height > 0.20
-            and pose.head_load > cfg["reward"]["headstand_min_load_bw"]
-        )
-        headstand |= new_headstand
-        success = hold >= held_steps
-        reward, previous_phi = step_reward(
-            pose, previous_phi, standing, sim.torque, sim.torque_limits, cfg,
-            success=success and not headstand, timeout=step == steps and not success,
-            invalid=invalid, new_headstand=new_headstand,
-        )
-        return_sum += reward
-        if not invalid:
-            trace.append(sim.data.qpos.copy())
-            series.append([pose.pelvis_height, pose.head_height, pose.torso_up, *pose.foot_load, hold, reward])
-        if success or invalid:
-            break
-
-    result = {
-        "method": method, "reset": family, "case": case,
-        "success": success, "no_headstand_success": success and not headstand,
-        "headstand": headstand, "invalid": invalid,
-        "hold_seconds": round(longest * cfg["control_dt"], 3),
-        "success_time_s": round(step * cfg["control_dt"], 3) if success else None,
-        "pelvis_initial_m": initial_height, "pelvis_peak_m": high,
-        "pelvis_final_m": float(trace[-1][2]), "episode_return": return_sum,
-    }
+    episode = GetUpEpisode(model, control, cfg, qpos)
+    trace = [episode.sim.data.qpos.copy()]
+    series = [episode.scalars()]
+    while not episode.done:
+        action, = actor.run(["action"], {"actor_obs": episode.sim.policy_input(latent)})
+        episode.advance(action[0])
+        if not episode.invalid:
+            trace.append(episode.sim.data.qpos.copy())
+            series.append(episode.scalars())
+    result = episode.result(method, family, case)
+    result["pelvis_final_m"] = float(trace[-1][2])
     return result, np.asarray(trace, dtype=np.float32), np.asarray(series, dtype=np.float32)
 
 
