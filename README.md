@@ -30,6 +30,10 @@ Code will be released in stages:
 
 - [ ] **Minimal training code (RTX 4090 support)**
 
+# Q1 reproduction
+
+The [Q1 experiment](experiments/q1_bfm_zero/README.md) runs the official FB-CPR-Aux trainer with Q1 assets and LAFAN1 experts, using managed run directories and TensorBoard.
+
 # BFM-Zero Training
 
 Humanoidverse training for BFM-Zero with Isaac Sim or MuJoCo.

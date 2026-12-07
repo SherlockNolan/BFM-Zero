@@ -48,6 +48,10 @@ from humanoidverse.agents.fb_cpr_aux.agent import FBcprAuxAgentConfig
 from humanoidverse.agents.misc.loggers import CSVLogger
 from humanoidverse.agents.utils import EveryNStepsChecker, get_local_workdir, set_seed_everywhere
 
+if tp.TYPE_CHECKING:
+    from bfm_zero_q1.monitoring import TrainingMonitor
+
+
 TRAIN_LOG_FILENAME = "train_log.txt"
 REWARD_EVAL_LOG_FILENAME = "reward_eval_log.csv"
 TRACKING_EVAL_LOG_FILENAME = "tracking_eval_log.csv"
@@ -195,6 +199,7 @@ def validate_resume_config(work_dir: Path, cfg: TrainConfig):
     for config in (previous, current):
         config["agent"]["model"].pop("device", None)
         config["env"].pop("device", None)
+        config["env"].pop("single_gpu", None)
     changed = sorted(key for key in previous.keys() | current.keys() if key not in operational and previous.get(key) != current.get(key))
     if changed:
         raise ValueError(f"Resume configuration differs in {changed}. Use the saved configuration or a new work_dir.")
@@ -252,6 +257,10 @@ def make_transition(observation, action, next_observation, reward, terminated, t
     return data
 
 
+def _mean_learner_metrics(metrics, count):
+    return {key: np.round((metrics[key] / count).mean().item(), 6) for key in sorted(metrics)}
+
+
 def init_wandb(cfg: TrainConfig):
     exp_name = "BFM-Zero"
     wandb_name = exp_name
@@ -260,8 +269,9 @@ def init_wandb(cfg: TrainConfig):
 
 
 class Workspace:
-    def __init__(self, cfg: TrainConfig) -> None:
+    def __init__(self, cfg: TrainConfig, *, monitor: "TrainingMonitor | None" = None) -> None:
         self.cfg = cfg
+        self.monitor = monitor if monitor is not None and monitor.enabled else None
         validate_resume_config(Path(cfg.work_dir), cfg)
         set_seed_everywhere(cfg.seed)
 
@@ -292,11 +302,13 @@ class Workspace:
         self.work_dir = Path(self.cfg.work_dir)
         self.work_dir.mkdir(exist_ok=True, parents=True)
 
-        if isinstance(cfg.env, HumanoidVerseIsaacConfig):
+        if isinstance(cfg.env, HumanoidVerseIsaacConfig) and self.monitor is None:
             with open(self.work_dir / "config.yaml", "w") as file:
                 OmegaConf.save(self.train_env_info["unresolved_conf"], file)
 
-        self.train_logger = CSVLogger(filename=self.work_dir / TRAIN_LOG_FILENAME)
+        metrics_dir = self.work_dir if self.monitor is None else self.monitor.metrics_dir
+        train_log_name = TRAIN_LOG_FILENAME if self.monitor is None else "train.csv"
+        self.train_logger = CSVLogger(filename=metrics_dir / train_log_name)
 
         self.agent, self.cfg, self._checkpoint_time = create_agent_or_load_checkpoint(
             self.work_dir, self.cfg, agent_build_kwargs=dict(obs_space=self.obs_space, action_dim=self.action_dim)
@@ -309,7 +321,7 @@ class Workspace:
             self.evaluations = {eval_cfg: eval_cfg.build() for name, eval_cfg in self.cfg.evaluations.items()}
         self.evaluate = len(self.evaluations) > 0
 
-        self.eval_loggers = {name: CSVLogger(filename=self.work_dir / f"{name}.csv") for name in self.evaluations.keys()}
+        self.eval_loggers = {name: CSVLogger(filename=metrics_dir / f"{name}.csv") for name in self.evaluations.keys()}
 
         if self.cfg.use_wandb:
             init_wandb(self.cfg)
@@ -335,6 +347,7 @@ class Workspace:
         self.train_online()
 
     def train_online(self) -> None:
+        monitor = getattr(self, "monitor", None)
         if self.training_with_expert_data:
             if self.cfg.load_isaac_expert_data:
                 expert_buffer = load_expert_trajectories_from_motion_lib(self.train_env._env, self.cfg.agent, device=self.cfg.buffer_device)
@@ -397,6 +410,8 @@ class Workspace:
         print("Starting training")
         progb = tqdm(total=self.cfg.num_env_steps, disable=self.cfg.disable_tqdm)
         td, info = train_env.reset()
+        if monitor is not None:
+            monitor.start_window()
         total_metrics, context = None, None
         start_time = time.time()
         fps_start_time = time.time()
@@ -423,6 +438,8 @@ class Workspace:
                 if uses_humanoidverse_eval:
                     # reset if there is a humanoidverse evaluation
                     td, info = train_env.reset()
+                    if monitor is not None:
+                        monitor.discard_partial_episodes()
 
                 if self.cfg.prioritization:
                     assert len(eval_metrics[self.priorization_eval_name]) == len(replay_buffer["expert_slicer"].motion_ids), (
@@ -470,6 +487,7 @@ class Workspace:
                         priorities=priorities.to(self.cfg.buffer_device), idxs=torch.tensor(np.array(idxs), device=self.cfg.buffer_device)
                     )
 
+            collection_start = time.perf_counter() if monitor is not None else None
             with torch.no_grad():
                 obs = tree_map(lambda x: torch.tensor(x, dtype=dtype_numpytotorch_lower_precision(x.dtype), device=self.agent.device), td)
                 # TODO consistency with obs_space: remove time assigned by TimeAwareObservationWrapper
@@ -497,7 +515,15 @@ class Workspace:
                     # TODO a bit hard-coded -- just to avoid moving stuff from cpu to cuda
                     if not isinstance(self.cfg.env, HumanoidVerseIsaacConfig):
                         action = action.cpu().detach().numpy()
-            new_td, new_reward, new_terminated, new_truncated, new_info = train_env.step(action)
+            if monitor is not None:
+                train_env._env._collect_rollout_metrics = True
+            try:
+                new_td, new_reward, new_terminated, new_truncated, new_info = train_env.step(action)
+            finally:
+                if monitor is not None:
+                    train_env._env._collect_rollout_metrics = False
+            if monitor is not None:
+                monitor.observe(new_info.pop("_training_metrics"))
 
             # we check if at the next iteration we will evaluate
             next_t = t + self.cfg.online_parallel_envs
@@ -515,9 +541,12 @@ class Workspace:
             if self.cfg.use_trajectory_buffer:
                 data = tree_map(lambda value: value[None, ...], data)
             replay_buffer["train"].extend(data)
+            if monitor is not None:
+                monitor.collection_time += time.perf_counter() - collection_start
 
             if len(replay_buffer["train"]) > 0 and t > self.cfg.num_seed_steps and update_agent_time_checker.check(t):
                 update_agent_time_checker.update_last_step(t)
+                learning_start = time.perf_counter() if monitor is not None else None
                 for _ in range(self.cfg.num_agent_updates):
                     metrics = self.agent.update(replay_buffer, t)
                     if total_metrics is None:
@@ -526,13 +555,15 @@ class Workspace:
                     else:
                         num_metrics_updates += 1
                         total_metrics = {k: total_metrics[k] + metrics[k].float() for k in metrics.keys()}
+                if monitor is not None:
+                    monitor.learner_updates += self.cfg.num_agent_updates
+                    monitor.learning_time += time.perf_counter() - learning_start
 
             if log_time_checker.check(t) and total_metrics is not None:
                 log_time_checker.update_last_step(t)
-                m_dict = {}
-                for k in sorted(list(total_metrics.keys())):
-                    tmp = total_metrics[k] / num_metrics_updates
-                    m_dict[k] = np.round(tmp.mean().item(), 6)
+                m_dict = _mean_learner_metrics(total_metrics, num_metrics_updates)
+                if monitor is not None:
+                    self._log_training_monitor(next_t, m_dict, replay_buffer["train"])
                 m_dict["duration [minutes]"] = (time.time() - start_time) / 60
                 m_dict["FPS"] = (1 if t == 0 else self.cfg.log_every_updates) / (time.time() - fps_start_time)
                 if self.cfg.use_wandb:
@@ -551,10 +582,25 @@ class Workspace:
             td = new_td
             info = new_info
         if completed_steps > self._checkpoint_time:
+            if monitor is not None:
+                pending_metrics = _mean_learner_metrics(total_metrics, num_metrics_updates) if total_metrics is not None else {}
+                self._log_training_monitor(completed_steps, pending_metrics, replay_buffer["train"])
             self.save(completed_steps, replay_buffer)
             if self.evaluate and eval_time_checker.check(completed_steps):
                 self.eval(completed_steps, replay_buffer=replay_buffer)
         train_env.close()
+
+    def _log_training_monitor(self, env_steps, learner_metrics, replay_buffer):
+        if self.monitor is not None:
+            replay_size = len(replay_buffer)
+            if self.cfg.use_trajectory_buffer:
+                replay_size *= self.cfg.online_parallel_envs
+            self.monitor.log_training(
+                env_steps,
+                learner_metrics,
+                getattr(self.cfg.agent, "aux_rewards_scaling", {}),
+                replay_size=replay_size,
+            )
 
     def eval(self, t, replay_buffer):
         print(f"Starting evaluation at time {t}")
@@ -590,6 +636,8 @@ class Workspace:
                     step=t,
                 )
 
+            if self.monitor is not None:
+                self.monitor.log_evaluation(t, evaluation_name, wandb_dict)
             evaluation_results[evaluation_name] = evaluation_metrics
 
         # ---------------------------------------------------------------

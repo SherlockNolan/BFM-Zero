@@ -1,0 +1,9 @@
+.venv/
+outputs/
+results/bfmzero-isaac/
+datasets/
+_wandb/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+scratch/

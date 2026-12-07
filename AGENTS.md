@@ -1,0 +1,9 @@
+# BFM-Zero repository workflow
+
+- The official trainer, replay, agents, evaluators and Hydra resources remain under `humanoidverse/`. The package's Hydra robot and environment configs stay there because the original loader composes those paths.
+- Shared Q1 preparation and run adapters live in `src/bfm_zero_q1/`. `configs/algorithm/` refers to the native algorithm recipe. Q1 training variants live in `experiments/q1_bfm_zero/configs/`, with thin entry points in `scripts/` and validation in `tests/`.
+- The root uv project uses `pyproject.toml`, `uv.lock` and a Python 3.10 `.venv/`. Run long syncs in the background, record their logs in `outputs/_checks/` and verify versions and imports when they finish.
+- Store static Q1 FK assets in `assets/robots/q1/`. Large experts stay in dataset storage and can be linked via the ignored `datasets/lafan1-q1` path. Keep source and output fingerprints. Ask before enabling paid LFS or uploading oversized assets.
+- Managed runs use `outputs/q1_bfm_zero/<UTC timestamp>_seed<seed>_<short id>/`. Resolved config is `config.yaml`, provenance is `metadata.json`, and text, scalar and event output are in `logs/`, `metrics/` and `tensorboard/`. Preserve the native atomic `checkpoint/` directory and its `config.json` dependencies. The original command keeps its legacy output layout.
+- Temporary checks go under `outputs/_checks/` and disposable code under `scratch/`. Keep checkpoints protected per `docs/checkpoints.md` if that register is created. Exported assets go in `artifacts/`, analysis in `outputs/_analysis/` and curated results in `results/`. Keep old runs in place and preserve archive lineage.
+- See the Q1 experiment README for data preparation, dry validation, smoke, training and TensorBoard commands. Use the original FB-CPR-Aux entry point and run bounded checks before using a formal budget.

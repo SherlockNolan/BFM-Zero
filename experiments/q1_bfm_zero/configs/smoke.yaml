@@ -1,0 +1,21 @@
+algorithm: configs/algorithm/fb_cpr_aux.yaml
+robot: q1/q1_22dof
+learner_updates: 4
+environment:
+  max_episode_length_s: 0.4
+trainer:
+  online_parallel_envs: 8
+  num_seed_steps: 80
+  update_agent_every: 8
+  num_agent_updates: 1
+  log_every_updates: 8
+  checkpoint_every_steps: 120
+  eval_every_steps: 120
+  buffer_size: 512
+  buffer_device: cpu
+  checkpoint_buffer: false
+agent:
+  compile: false
+  train:
+    batch_size: 16
+    rollout_expert_trajectories_length: 32

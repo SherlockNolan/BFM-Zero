@@ -1,0 +1,19 @@
+{
+  "export_id": "20261207T034610Z_g1_bfm_zero_official_8245083f",
+  "model": "BFM-Zero",
+  "robot": "Unitree G1 29 DoF",
+  "license": "CC-BY-NC-4.0",
+  "source": {
+    "repository": "LeCAR-Lab/BFM-Zero",
+    "revision": "62b4206d68e026de5e5dc7efb1529bccfb95164c",
+    "path": "model/exported/FBcprAuxModel.onnx",
+    "download_url": "https://huggingface.co/LeCAR-Lab/BFM-Zero/resolve/62b4206d68e026de5e5dc7efb1529bccfb95164c/model/exported/FBcprAuxModel.onnx",
+    "checksum_source": "Hugging Face Git LFS object ID"
+  },
+  "file": {
+    "path": "FBcprAuxModel.onnx",
+    "format": "ONNX",
+    "size_bytes": 128534114,
+    "sha256": "209097902c45621eebab2edb81070c31895fcdd558f0cf6f7f5a360fd747ab74"
+  }
+}

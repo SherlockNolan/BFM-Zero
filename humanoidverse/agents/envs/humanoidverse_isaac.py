@@ -534,7 +534,7 @@ class HumanoidVerseVectorEnv(VectorEnv):
 _ISAAC_SIM_INITIALIZED = False
 
 
-def instantiate_isaac_sim(num_envs: int, enable_cameras: bool = False, headless: bool = True):
+def instantiate_isaac_sim(num_envs: int, enable_cameras: bool = False, headless: bool = True, *, single_gpu: bool = False):
     global _ISAAC_SIM_INITIALIZED
     if _ISAAC_SIM_INITIALIZED:
         return
@@ -565,7 +565,8 @@ def instantiate_isaac_sim(num_envs: int, enable_cameras: bool = False, headless:
         shutil.copy(source_file, dest_path)
         args_cli.experience = dest_path + "/phc.isaaclab.python.rendering.kit"
 
-    app_launcher = AppLauncher(args_cli)
+    kit_options = {"multi_gpu": False} if single_gpu else {}
+    app_launcher = AppLauncher(args_cli, **kit_options)
     _ = app_launcher.app
     _ISAAC_SIM_INITIALIZED = True
 
@@ -577,6 +578,7 @@ class HumanoidVerseIsaacConfig(BaseConfig):
     name: tp.Literal["humanoidverse_isaac"] = "humanoidverse_isaac"
 
     device: str = "cuda:0"
+    single_gpu: bool = False
 
     lafan_tail_path: str
 
@@ -637,6 +639,8 @@ class HumanoidVerseIsaacConfig(BaseConfig):
         # Add custom resolvers used in the configs
         if not OmegaConf.has_resolver("eval"):
             OmegaConf.register_new_resolver("eval", lambda x: eval(x))
+        if not OmegaConf.has_resolver("len"):
+            OmegaConf.register_new_resolver("len", len)
 
         # We need to manually fix some paths and values
         cfg.num_envs = num_envs
@@ -720,7 +724,10 @@ class HumanoidVerseIsaacConfig(BaseConfig):
 
         simulator_type = cfg.simulator["_target_"].split(".")[-1]
         if simulator_type == "IsaacSim":
-            instantiate_isaac_sim(num_envs, enable_cameras=self.enable_cameras, headless=cfg.env.config.headless)
+            instantiate_isaac_sim(
+                num_envs, enable_cameras=self.enable_cameras,
+                headless=cfg.env.config.headless, single_gpu=self.single_gpu,
+            )
         isaac_env = LeggedRobotMotions(cfg.env.config, device=self.device)
 
         env = HumanoidVerseVectorEnv(

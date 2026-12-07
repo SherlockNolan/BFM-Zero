@@ -7,6 +7,9 @@ resolution-markers = [
     "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')",
 ]
 
+[manifest]
+build-constraints = [{ name = "setuptools", specifier = "<81" }]
+
 [[package]]
 name = "absl-py"
 version = "2.3.1"
@@ -193,9 +196,9 @@ name = "boto3"
 version = "1.39.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "botocore", marker = "sys_platform != 'darwin'" },
-    { name = "jmespath", marker = "sys_platform != 'darwin'" },
-    { name = "s3transfer", marker = "sys_platform != 'darwin'" },
+    { name = "botocore" },
+    { name = "jmespath" },
+    { name = "s3transfer" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/02/42/712a74bb86d06538c55067a35b8a82c57aa303eba95b2b1ee91c829288f4/boto3-1.39.3.tar.gz", hash = "sha256:0a367106497649ae3d8a7b571b8c3be01b7b935a0fe303d4cc2574ed03aecbb4", size = 111838, upload-time = "2025-07-03T19:26:00.988Z" }
 wheels = [
@@ -207,9 +210,9 @@ name = "botocore"
 version = "1.39.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "jmespath", marker = "sys_platform != 'darwin'" },
-    { name = "python-dateutil", marker = "sys_platform != 'darwin'" },
-    { name = "urllib3", marker = "sys_platform != 'darwin'" },
+    { name = "jmespath" },
+    { name = "python-dateutil" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/60/66/96e89cc261d75f0b8125436272c335c74d2a39df84504a0c3956adcd1301/botocore-1.39.3.tar.gz", hash = "sha256:da8f477e119f9f8a3aaa8b3c99d9c6856ed0a243680aa3a3fbbfc15a8d4093fb", size = 14132316, upload-time = "2025-07-03T19:25:49.502Z" }
 wheels = [
@@ -480,7 +483,7 @@ name = "docker-pycreds"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "six", marker = "sys_platform != 'darwin'" },
+    { name = "six" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c5/e6/d1f6c00b7221e2d7c4b470132c931325c8b22c51ca62417e300f5ce16009/docker-pycreds-0.4.0.tar.gz", hash = "sha256:6ce3270bcaf404cc4c3e27e4b6c70d3521deae82fb508767870fdbf772d584d4", size = 8754, upload-time = "2018-11-29T03:26:50.996Z" }
 wheels = [
@@ -660,7 +663,7 @@ name = "gitdb"
 version = "4.0.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "smmap", marker = "sys_platform != 'darwin'" },
+    { name = "smmap" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/72/94/63b0fc47eb32792c7ba1fe1b694daec9a63620db1e313033d18140c2320a/gitdb-4.0.12.tar.gz", hash = "sha256:5ef71f855d191a3326fcfbc0d5da835f26b13fbcba60c32c21091c349ffdb571", size = 394684, upload-time = "2025-01-02T07:20:46.413Z" }
 wheels = [
@@ -672,7 +675,7 @@ name = "gitpython"
 version = "3.1.44"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "gitdb", marker = "sys_platform != 'darwin'" },
+    { name = "gitdb" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/89/37df0b71473153574a5cdef8f242de422a0f5d26d7a9e231e6f169b4ad14/gitpython-3.1.44.tar.gz", hash = "sha256:c87e30b26253bf5418b01b0660f818967f3c503193838337fe5e573331249269", size = 214196, upload-time = "2025-01-02T07:32:43.59Z" }
 wheels = [
@@ -702,12 +705,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/79/e8/b43b851537da2e2f03fa8be1aef207e5cbfb1a2e014fbb6b40d24c177cd3/grpcio-1.73.1.tar.gz", hash = "sha256:7fce2cd1c0c1116cf3850564ebfc3264fba75d3c74a7414373f1238ea365ef87", size = 12730355, upload-time = "2025-06-26T01:53:24.622Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8f/51/a5748ab2773d893d099b92653039672f7e26dd35741020972b84d604066f/grpcio-1.73.1-cp310-cp310-linux_armv7l.whl", hash = "sha256:2d70f4ddd0a823436c2624640570ed6097e40935c9194482475fe8e3d9754d55", size = 5365087, upload-time = "2025-06-26T01:51:44.541Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/12/c5ee1a5dfe93dbc2eaa42a219e2bf887250b52e2e2ee5c036c4695f2769c/grpcio-1.73.1-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:3841a8a5a66830261ab6a3c2a3dc539ed84e4ab019165f77b3eeb9f0ba621f26", size = 10608921, upload-time = "2025-06-26T01:51:48.111Z" },
     { url = "https://files.pythonhosted.org/packages/c4/6d/b0c6a8120f02b7d15c5accda6bfc43bc92be70ada3af3ba6d8e077c00374/grpcio-1.73.1-cp310-cp310-manylinux_2_17_aarch64.whl", hash = "sha256:628c30f8e77e0258ab788750ec92059fc3d6628590fb4b7cea8c102503623ed7", size = 5803221, upload-time = "2025-06-26T01:51:50.486Z" },
     { url = "https://files.pythonhosted.org/packages/a6/7a/3c886d9f1c1e416ae81f7f9c7d1995ae72cd64712d29dab74a6bafacb2d2/grpcio-1.73.1-cp310-cp310-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:67a0468256c9db6d5ecb1fde4bf409d016f42cef649323f0a08a72f352d1358b", size = 6444603, upload-time = "2025-06-26T01:51:52.203Z" },
     { url = "https://files.pythonhosted.org/packages/42/07/f143a2ff534982c9caa1febcad1c1073cdec732f6ac7545d85555a900a7e/grpcio-1.73.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:68b84d65bbdebd5926eb5c53b0b9ec3b3f83408a30e4c20c373c5337b4219ec5", size = 6040969, upload-time = "2025-06-26T01:51:55.028Z" },
     { url = "https://files.pythonhosted.org/packages/fb/0f/523131b7c9196d0718e7b2dac0310eb307b4117bdbfef62382e760f7e8bb/grpcio-1.73.1-cp310-cp310-musllinux_1_1_aarch64.whl", hash = "sha256:c54796ca22b8349cc594d18b01099e39f2b7ffb586ad83217655781a350ce4da", size = 6132201, upload-time = "2025-06-26T01:51:56.867Z" },
     { url = "https://files.pythonhosted.org/packages/ad/18/010a055410eef1d3a7a1e477ec9d93b091ac664ad93e9c5f56d6cc04bdee/grpcio-1.73.1-cp310-cp310-musllinux_1_1_i686.whl", hash = "sha256:75fc8e543962ece2f7ecd32ada2d44c0c8570ae73ec92869f9af8b944863116d", size = 6774718, upload-time = "2025-06-26T01:51:58.338Z" },
     { url = "https://files.pythonhosted.org/packages/16/11/452bfc1ab39d8ee748837ab8ee56beeae0290861052948785c2c445fb44b/grpcio-1.73.1-cp310-cp310-musllinux_1_1_x86_64.whl", hash = "sha256:6a6037891cd2b1dd1406b388660522e1565ed340b1fea2955b0234bdd941a862", size = 6304362, upload-time = "2025-06-26T01:51:59.802Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/1c/c75ceee626465721e5cb040cf4b271eff817aa97388948660884cb7adffa/grpcio-1.73.1-cp310-cp310-win32.whl", hash = "sha256:cce7265b9617168c2d08ae570fcc2af4eaf72e84f8c710ca657cc546115263af", size = 3679036, upload-time = "2025-06-26T01:52:01.817Z" },
+    { url = "https://files.pythonhosted.org/packages/62/2e/42cb31b6cbd671a7b3dbd97ef33f59088cf60e3cf2141368282e26fafe79/grpcio-1.73.1-cp310-cp310-win_amd64.whl", hash = "sha256:6a2b372e65fad38842050943f42ce8fee00c6f2e8ea4f7754ba7478d26a356ee", size = 4340208, upload-time = "2025-06-26T01:52:03.674Z" },
 ]
 
 [[package]]
@@ -715,15 +721,15 @@ name = "gym"
 version = "0.23.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cloudpickle", marker = "sys_platform != 'darwin'" },
-    { name = "gym-notices", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
+    { name = "cloudpickle" },
+    { name = "gym-notices" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/87/86/3f5467531428b6ce6f3c12d3121b4304d2ea1536a50775a4df036add37b8/gym-0.23.1.tar.gz", hash = "sha256:d0f9b9da34edbdace421c9442fc9205d03b8d15d0fb451053c766cde706d40e0", size = 626191, upload-time = "2022-03-14T22:44:47.272Z" }
 
 [package.optional-dependencies]
 classic-control = [
-    { name = "pygame", marker = "sys_platform != 'darwin'" },
+    { name = "pygame" },
 ]
 
 [[package]]
@@ -795,7 +801,7 @@ name = "hidapi"
 version = "0.14.0.post2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "setuptools", marker = "sys_platform != 'darwin'" },
+    { name = "setuptools" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bf/6f/90c536b020a8e860f047a2839830a1ade3e1490e67336ecf489b4856eb7b/hidapi-0.14.0.post2.tar.gz", hash = "sha256:6c0e97ba6b059a309d51b495a8f0d5efbcea8756b640d98b6f6bb9fdef2458ac", size = 172542, upload-time = "2024-07-23T21:26:54.838Z" }
 wheels = [
@@ -868,7 +874,8 @@ wheels = [
 
 [[package]]
 name = "humenv"
-source = { editable = "external/humenv" }
+version = "0.2.0"
+source = { git = "https://github.com/facebookresearch/humenv.git?rev=0548761a19b783c6a3548a14a8c4ea1ca35e94af#0548761a19b783c6a3548a14a8c4ea1ca35e94af" }
 dependencies = [
     { name = "absl-py" },
     { name = "dm-control" },
@@ -878,21 +885,6 @@ dependencies = [
     { name = "numpy" },
     { name = "packaging" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "absl-py" },
-    { name = "dm-control", specifier = ">=1.0.24" },
-    { name = "gymnasium", specifier = ">=0.26" },
-    { name = "h5py", specifier = ">=3.11.0" },
-    { name = "mujoco", specifier = ">=3.2.3" },
-    { name = "numpy", specifier = ">=1.24" },
-    { name = "packaging" },
-    { name = "pot", marker = "extra == 'bench'", specifier = ">0.9" },
-    { name = "torch", marker = "extra == 'bench'", specifier = ">=2" },
-    { name = "tqdm", marker = "extra == 'bench'", specifier = ">4.66" },
-]
-provides-extras = ["bench"]
 
 [[package]]
 name = "hydra-core"
@@ -922,8 +914,8 @@ name = "imageio"
 version = "2.37.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
+    { name = "pillow" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0c/47/57e897fb7094afb2d26e8b2e4af9a45c7cf1a405acdeeca001fdf2c98501/imageio-2.37.0.tar.gz", hash = "sha256:71b57b3669666272c818497aebba2b4c5f20d5b37c81720e5e1a56d59c492996", size = 389963, upload-time = "2025-01-20T02:42:37.089Z" }
 wheels = [
@@ -1008,29 +1000,45 @@ wheels = [
 ]
 
 [[package]]
+name = "ipywidgets"
+version = "8.1.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "comm" },
+    { name = "ipython" },
+    { name = "jupyterlab-widgets" },
+    { name = "traitlets" },
+    { name = "widgetsnbextension" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c9/7c/6db60eddf38547353b06d57941f5eee22a990640ce30479fd71a810507f2/ipywidgets-8.1.9.tar.gz", hash = "sha256:bcccba38a6ec3253f7a39c943cea5b9ad01999ce071396171adbc51c6a6a8613", size = 117252, upload-time = "2026-08-18T08:54:24.123Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c3/55/298e9b3b864a198234997e87a1471c1b17d7f3546ace6d18fb5cf1ce24b2/ipywidgets-8.1.9-py3-none-any.whl", hash = "sha256:f2b8cbcaae10252b809fbe4d7470db75c09b769a32cbf816d20e5ca6d3c5a79d", size = 140101, upload-time = "2026-08-18T08:54:22.339Z" },
+]
+
+[[package]]
 name = "isaaclab"
 version = "2.0.2"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "einops", marker = "sys_platform != 'darwin'" },
-    { name = "gymnasium", marker = "sys_platform != 'darwin'" },
-    { name = "h5py", marker = "sys_platform != 'darwin'" },
-    { name = "hidapi", marker = "sys_platform != 'darwin'" },
-    { name = "hydra-core", marker = "sys_platform != 'darwin'" },
-    { name = "moviepy", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "onnx", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
-    { name = "prettytable", marker = "sys_platform != 'darwin'" },
-    { name = "protobuf", marker = "sys_platform != 'darwin'" },
-    { name = "pyglet", marker = "sys_platform != 'darwin'" },
-    { name = "tensorboard", marker = "sys_platform != 'darwin'" },
-    { name = "toml", marker = "sys_platform != 'darwin'" },
-    { name = "torch", marker = "sys_platform != 'darwin'" },
-    { name = "torchvision", marker = "sys_platform != 'darwin'" },
-    { name = "transformers", marker = "sys_platform != 'darwin'" },
-    { name = "trimesh", marker = "sys_platform != 'darwin'" },
-    { name = "warp-lang", marker = "sys_platform != 'darwin'" },
+    { name = "einops" },
+    { name = "gymnasium" },
+    { name = "h5py" },
+    { name = "hidapi" },
+    { name = "hydra-core" },
+    { name = "moviepy" },
+    { name = "numpy" },
+    { name = "onnx" },
+    { name = "pillow" },
+    { name = "prettytable" },
+    { name = "protobuf" },
+    { name = "pyglet" },
+    { name = "tensorboard" },
+    { name = "toml" },
+    { name = "torch" },
+    { name = "torchvision" },
+    { name = "transformers" },
+    { name = "trimesh" },
+    { name = "warp-lang" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaaclab/isaaclab-2.0.2-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:5427b462be3cf408c8f5c709fcc83b89c45c2b634cd164b77fedc3a6920fbfb5" },
@@ -1038,13 +1046,13 @@ wheels = [
 
 [package.optional-dependencies]
 all = [
-    { name = "rl-games", marker = "sys_platform != 'darwin'" },
-    { name = "rsl-rl-lib", marker = "sys_platform != 'darwin'" },
-    { name = "skrl", marker = "sys_platform != 'darwin'" },
-    { name = "stable-baselines3", marker = "sys_platform != 'darwin'" },
+    { name = "rl-games" },
+    { name = "rsl-rl-lib" },
+    { name = "skrl" },
+    { name = "stable-baselines3" },
 ]
 isaacsim = [
-    { name = "isaacsim", extra = ["all", "extscache"], marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim", extra = ["all", "extscache"] },
 ]
 
 [[package]]
@@ -1052,7 +1060,7 @@ name = "isaacsim"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-kernel", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-kernel" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim/isaacsim-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:29ac8907cf85d5935594132b7a2b2f812e3ea2ac85988bd2e0cc06933ce07081" },
@@ -1060,31 +1068,31 @@ wheels = [
 
 [package.optional-dependencies]
 all = [
-    { name = "isaacsim-app", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-asset", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-benchmark", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-code-editor", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-core", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-cortex", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-example", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-gui", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-replicator", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-rl", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-robot", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-robot-motion", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-robot-setup", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-ros1", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-ros2", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-sensor", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-storage", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-template", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-test", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-utils", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-app" },
+    { name = "isaacsim-asset" },
+    { name = "isaacsim-benchmark" },
+    { name = "isaacsim-code-editor" },
+    { name = "isaacsim-core" },
+    { name = "isaacsim-cortex" },
+    { name = "isaacsim-example" },
+    { name = "isaacsim-gui" },
+    { name = "isaacsim-replicator" },
+    { name = "isaacsim-rl" },
+    { name = "isaacsim-robot" },
+    { name = "isaacsim-robot-motion" },
+    { name = "isaacsim-robot-setup" },
+    { name = "isaacsim-ros1" },
+    { name = "isaacsim-ros2" },
+    { name = "isaacsim-sensor" },
+    { name = "isaacsim-storage" },
+    { name = "isaacsim-template" },
+    { name = "isaacsim-test" },
+    { name = "isaacsim-utils" },
 ]
 extscache = [
-    { name = "isaacsim-extscache-kit", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-extscache-kit-sdk", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-extscache-physics", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-extscache-kit" },
+    { name = "isaacsim-extscache-kit-sdk" },
+    { name = "isaacsim-extscache-physics" },
 ]
 
 [[package]]
@@ -1092,8 +1100,8 @@ name = "isaacsim-app"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-kernel", marker = "sys_platform != 'darwin'" },
-    { name = "pyperclip", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-kernel" },
+    { name = "pyperclip" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-app/isaacsim_app-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:9e2c89e9d058e3faa2de7d9d129c8bbea4c9f92e818f50ff771ec5c70d077bc2" },
@@ -1104,9 +1112,9 @@ name = "isaacsim-asset"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-storage", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-utils", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-storage" },
+    { name = "isaacsim-utils" },
+    { name = "pillow" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-asset/isaacsim_asset-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:59d1249754f8cf94bc6d939622c7f0ee0e86d2bd91b0621ad3a0afa266479134" },
@@ -1117,7 +1125,7 @@ name = "isaacsim-benchmark"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-robot", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-robot" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-benchmark/isaacsim_benchmark-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:c69067ce4c40076526fbba68f5bfb16f808c1c2ea1fbc79b4de4d38a36ff3dcb" },
@@ -1128,7 +1136,7 @@ name = "isaacsim-code-editor"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-kernel", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-kernel" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-code-editor/isaacsim_code_editor-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:eaf9a469023d743cf66aeec92447e765ffa5089a76669c314e7ea696d11ce784" },
@@ -1139,15 +1147,15 @@ name = "isaacsim-core"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "boto3", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-kernel", marker = "sys_platform != 'darwin'" },
-    { name = "matplotlib", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "opencv-python", marker = "sys_platform != 'darwin'" },
-    { name = "psutil", marker = "sys_platform != 'darwin'" },
-    { name = "pyyaml", marker = "sys_platform != 'darwin'" },
-    { name = "scipy", marker = "sys_platform != 'darwin'" },
-    { name = "torch", marker = "sys_platform != 'darwin'" },
+    { name = "boto3" },
+    { name = "isaacsim-kernel" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "opencv-python" },
+    { name = "psutil" },
+    { name = "pyyaml" },
+    { name = "scipy" },
+    { name = "torch" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-core/isaacsim_core-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:8b09f580b892ee3c6768e019c4070c9785e82930f6becfee2eec36dfd208541e" },
@@ -1158,8 +1166,8 @@ name = "isaacsim-cortex"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-robot", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-ros1", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-robot" },
+    { name = "isaacsim-ros1" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-cortex/isaacsim_cortex-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:6d05328a1a81f994a8ddc389d8fbf6bbe30e9e25cedf17eb22f6b93b60b03638" },
@@ -1170,7 +1178,7 @@ name = "isaacsim-example"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-cortex", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-cortex" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-example/isaacsim_example-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:f5291734195b2157b481cf811766136bb97a9f2bac9a8b35be989f440eda9df9" },
@@ -1205,7 +1213,7 @@ name = "isaacsim-gui"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-core", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-core" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-gui/isaacsim_gui-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:c859ab7b1075b922d05c054dcf2dc53a01400252b61814638923b45d0d693784" },
@@ -1216,7 +1224,7 @@ name = "isaacsim-kernel"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "omniverse-kit", marker = "sys_platform != 'darwin'" },
+    { name = "omniverse-kit" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-kernel/isaacsim_kernel-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:f1966f4ad9e3e73ac10211994eeefb43559481cb2211769b133c984808286742" },
@@ -1227,9 +1235,9 @@ name = "isaacsim-replicator"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-core", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-storage", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-core" },
+    { name = "isaacsim-storage" },
+    { name = "pillow" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-replicator/isaacsim_replicator-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:44e3f74cffbb8351ebbc88d731bad9802984a69ab4a025aa308307de99abfb34" },
@@ -1240,9 +1248,9 @@ name = "isaacsim-rl"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "gymnasium", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-benchmark", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-robot", marker = "sys_platform != 'darwin'" },
+    { name = "gymnasium" },
+    { name = "isaacsim-benchmark" },
+    { name = "isaacsim-robot" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-rl/isaacsim_rl-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:5ab5e710f69a3ac60a4b481b1d78c0193768db9e0bf5d771188e0ae94cd0b893" },
@@ -1253,9 +1261,9 @@ name = "isaacsim-robot"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-robot-motion", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-sensor", marker = "sys_platform != 'darwin'" },
-    { name = "osqp", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-robot-motion" },
+    { name = "isaacsim-sensor" },
+    { name = "osqp" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-robot/isaacsim_robot-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:53f029ee683d9bf0b4306a333ba4bbceec4bcc838f19821e0908d06d9697af43" },
@@ -1266,7 +1274,7 @@ name = "isaacsim-robot-motion"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-gui", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-gui" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-robot-motion/isaacsim_robot_motion-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:b68c2037f7a24e815b22543c0390684d62a2071dcf3e5db80f6045a21fafa554" },
@@ -1277,7 +1285,7 @@ name = "isaacsim-robot-setup"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-robot-motion", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-robot-motion" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-robot-setup/isaacsim_robot_setup-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:aa6cf98ae893893910e2b20d8986fb176fbe9a9c6a565998d1872f5caff2e8eb" },
@@ -1288,7 +1296,7 @@ name = "isaacsim-ros1"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-sensor", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-sensor" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-ros1/isaacsim_ros1-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:20fc79a06a4875346a6d5cecbec853c777f20ac433b16b33ca74bc018ecc0945" },
@@ -1299,7 +1307,7 @@ name = "isaacsim-ros2"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-sensor", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-sensor" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-ros2/isaacsim_ros2-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:46cb951f807d7635359a708dadc54557f01ed11733327a7b7dd36beb4e13c136" },
@@ -1310,10 +1318,10 @@ name = "isaacsim-sensor"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-gui", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-storage", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-utils", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-gui" },
+    { name = "isaacsim-storage" },
+    { name = "isaacsim-utils" },
+    { name = "pillow" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-sensor/isaacsim_sensor-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:43022a94857e8ccaec0a731449bcaf5e690eaaea6bf670386eb3f3ccbcd1810d" },
@@ -1324,7 +1332,7 @@ name = "isaacsim-storage"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-kernel", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-kernel" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-storage/isaacsim_storage-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:eeb6d039c3a9ce8ab0232d842835187338f0eea0b39d448a1e2102fd91a05148" },
@@ -1335,8 +1343,8 @@ name = "isaacsim-template"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-gui", marker = "sys_platform != 'darwin'" },
-    { name = "isaacsim-storage", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-gui" },
+    { name = "isaacsim-storage" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-template/isaacsim_template-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:fc11393a282f802c5b0fae6fd406cd710f0025bdae2509f3036566b881efbc29" },
@@ -1347,7 +1355,7 @@ name = "isaacsim-test"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-robot", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-robot" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-test/isaacsim_test-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:0bdbb23206ef2ba19b7e5101cc2435a25d1f8be7edd3ec2f5d882773fdcf6b0c" },
@@ -1358,7 +1366,7 @@ name = "isaacsim-utils"
 version = "4.5.0.0"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "isaacsim-gui", marker = "sys_platform != 'darwin'" },
+    { name = "isaacsim-gui" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/isaacsim-utils/isaacsim_utils-4.5.0.0-cp310-none-manylinux_2_34_x86_64.whl", hash = "sha256:b0d8ca62ba938d08ecebfae9b994234587b7f8e678af20a5d625977fff46fbe7" },
@@ -1641,6 +1649,15 @@ wheels = [
 ]
 
 [[package]]
+name = "jupyterlab-widgets"
+version = "3.0.17"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/8b/e739cf9066ad5037a2d4b0a403f06da374fdccb9748221661c8b492d3dbc/jupyterlab_widgets-3.0.17.tar.gz", hash = "sha256:6e61fe21ca8a66039180a5cc52a433e07279d2fee79c8be963e00d55193f17a8", size = 213919, upload-time = "2026-08-18T08:52:17.511Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/ef/6d27fc118f58cb24886da413545a7efb0853d405fddbfd8b2d9ac09fbed4/jupyterlab_widgets-3.0.17-py3-none-any.whl", hash = "sha256:40ac1e9955acf116c4d995d9bfa082d86ad9ec6d91c4f134827cf5e0a5eb75e0", size = 217292, upload-time = "2026-08-18T08:52:15.47Z" },
+]
+
+[[package]]
 name = "kiwisolver"
 version = "1.4.8"
 source = { registry = "https://pypi.org/simple" }
@@ -1867,6 +1884,7 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "humenv" },
     { name = "hydra-core" },
+    { name = "ipywidgets" },
     { name = "isaaclab", extra = ["all", "isaacsim"], marker = "sys_platform == 'linux'" },
     { name = "isaacsim", extra = ["all", "extscache"], marker = "sys_platform == 'linux'" },
     { name = "joblib" },
@@ -1884,6 +1902,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "rich" },
     { name = "safetensors" },
+    { name = "tensorboard" },
     { name = "tensordict" },
     { name = "termcolor" },
     { name = "torch" },
@@ -1902,8 +1921,9 @@ requires-dist = [
     { name = "exca", specifier = ">=0.2.5" },
     { name = "hf-xet", specifier = ">=1.1.2" },
     { name = "huggingface-hub", specifier = ">=0.30.2" },
-    { name = "humenv", editable = "external/humenv" },
+    { name = "humenv", git = "https://github.com/facebookresearch/humenv.git?rev=0548761a19b783c6a3548a14a8c4ea1ca35e94af" },
     { name = "hydra-core", specifier = ">=1.2.0" },
+    { name = "ipywidgets", specifier = ">=8.0.4" },
     { name = "isaaclab", extras = ["all", "isaacsim"], marker = "sys_platform == 'linux'", specifier = "==2.0.2" },
     { name = "isaacsim", extras = ["all", "extscache"], marker = "sys_platform == 'linux'", specifier = "==4.5.0" },
     { name = "joblib", specifier = ">=1.4.2" },
@@ -1921,6 +1941,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.11.3" },
     { name = "rich", specifier = ">=14.0.0" },
     { name = "safetensors", specifier = ">=0.5.3" },
+    { name = "tensorboard", specifier = "==2.20.0" },
     { name = "tensordict", specifier = ">=0.8.3" },
     { name = "termcolor", specifier = ">=3.0.1" },
     { name = "torch", specifier = ">=2.5.0" },
@@ -1936,13 +1957,13 @@ name = "moviepy"
 version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "decorator", marker = "sys_platform != 'darwin'" },
-    { name = "imageio", marker = "sys_platform != 'darwin'" },
-    { name = "imageio-ffmpeg", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
-    { name = "proglog", marker = "sys_platform != 'darwin'" },
-    { name = "python-dotenv", marker = "sys_platform != 'darwin'" },
+    { name = "decorator" },
+    { name = "imageio" },
+    { name = "imageio-ffmpeg" },
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "proglog" },
+    { name = "python-dotenv" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/de/61/15f9476e270f64c78a834e7459ca045d669f869cec24eed26807b8cd479d/moviepy-2.2.1.tar.gz", hash = "sha256:c80cb56815ece94e5e3e2d361aa40070eeb30a09d23a24c4e684d03e16deacb1", size = 58431438, upload-time = "2025-05-21T19:31:52.601Z" }
 wheels = [
@@ -2154,7 +2175,7 @@ name = "nvidia-cudnn-cu12"
 version = "9.1.0.70"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
+    { name = "nvidia-cublas-cu12" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9f/fd/713452cd72343f682b1c7b9321e23829f00b842ceaedcda96e742ea0b0b3/nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl", hash = "sha256:165764f44ef8c61fcdfdfdbe769d687e06374059fbb388b6c89ecb0e28793a6f", size = 664752741, upload-time = "2024-04-22T15:24:15.253Z" },
@@ -2165,7 +2186,7 @@ name = "nvidia-cufft-cu12"
 version = "11.2.1.3"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/nvidia-cufft-cu12/nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl", hash = "sha256:f083fc24912aa410be21fa16d157fed2055dab1cc4b6934a0e03cba69eb242b9" },
@@ -2184,9 +2205,9 @@ name = "nvidia-cusolver-cu12"
 version = "11.6.1.9"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
-    { name = "nvidia-cusparse-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
-    { name = "nvidia-nvjitlink-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
+    { name = "nvidia-cublas-cu12" },
+    { name = "nvidia-cusparse-cu12" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/nvidia-cusolver-cu12/nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl", hash = "sha256:19e33fa442bcfd085b3086c4ebf7e8debc07cfe01e11513cc6d332fd918ac260" },
@@ -2197,7 +2218,7 @@ name = "nvidia-cusparse-cu12"
 version = "12.3.1.170"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
+    { name = "nvidia-nvjitlink-cu12" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.cn/nvidia-cusparse-cu12/nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl", hash = "sha256:ea4f11a2904e2a8dc4b1833cc1b5181cde564edd0d5cd33e3c168eff2d1863f1" },
@@ -2315,7 +2336,7 @@ name = "opencv-python"
 version = "4.11.0.86"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/17/06/68c27a523103dad5837dc5b87e71285280c4f098c60e4fe8a8db6486ab09/opencv-python-4.11.0.86.tar.gz", hash = "sha256:03d60ccae62304860d232272e4a4fda93c39d595780cb40b161b310244b736a4", size = 95171956, upload-time = "2025-01-16T13:52:24.737Z" }
 wheels = [
@@ -2349,9 +2370,9 @@ name = "osqp"
 version = "0.6.7.post3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "qdldl", marker = "sys_platform != 'darwin'" },
-    { name = "scipy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
+    { name = "qdldl" },
+    { name = "scipy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/74/35/45d4d1832b31d207f83e0f9734d041be125fb4f0dff49413674bd1b08032/osqp-0.6.7.post3.tar.gz", hash = "sha256:b0c5e0a721f21c9724097a4fd50108304d296468d124e16f34ac67046f7020e1", size = 229274, upload-time = "2024-10-11T02:15:06.422Z" }
 wheels = [
@@ -2506,7 +2527,7 @@ name = "prettytable"
 version = "3.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "wcwidth", marker = "sys_platform != 'darwin'" },
+    { name = "wcwidth" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/10/88/ef38a6e4bc375600d3031e405a8d3b3dc4a154fccffd21d5d06e66c96230/prettytable-3.3.0.tar.gz", hash = "sha256:118eb54fd2794049b810893653b20952349df6d3bc1764e7facd8a18064fa9b0", size = 54305, upload-time = "2022-05-05T15:21:40.5Z" }
 wheels = [
@@ -2518,7 +2539,7 @@ name = "proglog"
 version = "0.1.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "tqdm", marker = "sys_platform != 'darwin'" },
+    { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c2/af/c108866c452eda1132f3d6b3cb6be2ae8430c97e9309f38ca9dbd430af37/proglog-0.1.12.tar.gz", hash = "sha256:361ee074721c277b89b75c061336cb8c5f287c92b043efa562ccf7866cda931c", size = 8794, upload-time = "2025-05-09T14:36:18.316Z" }
 wheels = [
@@ -2539,7 +2560,7 @@ name = "promise"
 version = "2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "six", marker = "sys_platform != 'darwin'" },
+    { name = "six" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/cf/9c/fb5d48abfe5d791cd496e4242ebcf87a4bb2e0c3dcd6e0ae68c11426a528/promise-2.3.tar.gz", hash = "sha256:dfd18337c523ba4b6a58801c164c1904a9d4d1b1747c7d5dbf45b693a49d93d0", size = 19534, upload-time = "2019-12-18T07:31:43.07Z" }
 
@@ -2861,8 +2882,8 @@ name = "qdldl"
 version = "0.1.7.post5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "scipy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
+    { name = "scipy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/59/88/9254835c513a381b8c6d52773060844acf76dfa739648c18f61809c8ee04/qdldl-0.1.7.post5.tar.gz", hash = "sha256:0b1399e1c49b5bed5aac8fd63ef08ab708d340c37fb426fe00128bc1f36b286e", size = 73920, upload-time = "2025-01-02T17:40:44.586Z" }
 wheels = [
@@ -2967,14 +2988,14 @@ name = "rl-games"
 version = "1.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "gym", extra = ["classic-control"], marker = "sys_platform != 'darwin'" },
-    { name = "opencv-python", marker = "sys_platform != 'darwin'" },
-    { name = "psutil", marker = "sys_platform != 'darwin'" },
-    { name = "pyyaml", marker = "sys_platform != 'darwin'" },
-    { name = "setproctitle", marker = "sys_platform != 'darwin'" },
-    { name = "tensorboard", marker = "sys_platform != 'darwin'" },
-    { name = "tensorboardx", marker = "sys_platform != 'darwin'" },
-    { name = "wandb", marker = "sys_platform != 'darwin'" },
+    { name = "gym", extra = ["classic-control"] },
+    { name = "opencv-python" },
+    { name = "psutil" },
+    { name = "pyyaml" },
+    { name = "setproctitle" },
+    { name = "tensorboard" },
+    { name = "tensorboardx" },
+    { name = "wandb" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f7/9e/21f9a9d79768d0fbfaf14989a56d8dd45ca672ea7b9b2cea73ee2a7505e3/rl-games-1.6.1.tar.gz", hash = "sha256:94d6675e0425c8e059068c5e00e0dcf7b6e9b8ed394642f2af279b37f74a9d5d", size = 14597021, upload-time = "2023-09-28T01:46:23.524Z" }
 
@@ -3016,11 +3037,11 @@ name = "rsl-rl-lib"
 version = "2.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "gitpython", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "onnx", marker = "sys_platform != 'darwin'" },
-    { name = "torch", marker = "sys_platform != 'darwin'" },
-    { name = "torchvision", marker = "sys_platform != 'darwin'" },
+    { name = "gitpython" },
+    { name = "numpy" },
+    { name = "onnx" },
+    { name = "torch" },
+    { name = "torchvision" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/26/c5/46a9aab0afa60ed53e1e1bbda005f9ed76194e38b00ea7911113ea4af226/rsl_rl_lib-2.3.3.tar.gz", hash = "sha256:a71ae8190a8d28331260d4c7815efc2a175a77fdf09180c47f55a96bab69d8de", size = 48361, upload-time = "2025-05-30T10:52:05.359Z" }
 wheels = [
@@ -3057,7 +3078,7 @@ name = "s3transfer"
 version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "botocore", marker = "sys_platform != 'darwin'" },
+    { name = "botocore" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ed/5d/9dcc100abc6711e8247af5aa561fc07c4a046f72f659c3adea9a449e191a/s3transfer-0.13.0.tar.gz", hash = "sha256:f5e6db74eb7776a37208001113ea7aa97695368242b364d73e91c981ac522177", size = 150232, upload-time = "2025-05-22T19:24:50.245Z" }
 wheels = [
@@ -3139,8 +3160,8 @@ name = "sentry-sdk"
 version = "2.32.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "sys_platform != 'darwin'" },
-    { name = "urllib3", marker = "sys_platform != 'darwin'" },
+    { name = "certifi" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/10/59/eb90c45cb836cf8bec973bba10230ddad1c55e2b2e9ffa9d7d7368948358/sentry_sdk-2.32.0.tar.gz", hash = "sha256:9016c75d9316b0f6921ac14c8cd4fb938f26002430ac5be9945ab280f78bec6b", size = 334932, upload-time = "2025-06-27T08:10:02.89Z" }
 wheels = [
@@ -3206,10 +3227,10 @@ name = "skrl"
 version = "1.4.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "gymnasium", marker = "sys_platform != 'darwin'" },
-    { name = "packaging", marker = "sys_platform != 'darwin'" },
-    { name = "tensorboard", marker = "sys_platform != 'darwin'" },
-    { name = "tqdm", marker = "sys_platform != 'darwin'" },
+    { name = "gymnasium" },
+    { name = "packaging" },
+    { name = "tensorboard" },
+    { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2c/6e/2f9260949187316e91643f69a2c503d96e1b8287baa12560d6ff07ff7716/skrl-1.4.3.tar.gz", hash = "sha256:24770278730c7ee8a7834ab9d7f737f44c4f3e2495c8316a879e11be1e33ec57", size = 214958, upload-time = "2025-03-30T01:29:20.271Z" }
 wheels = [
@@ -3248,12 +3269,12 @@ name = "stable-baselines3"
 version = "2.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cloudpickle", marker = "sys_platform != 'darwin'" },
-    { name = "gymnasium", marker = "sys_platform != 'darwin'" },
-    { name = "matplotlib", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "pandas", marker = "sys_platform != 'darwin'" },
-    { name = "torch", marker = "sys_platform != 'darwin'" },
+    { name = "cloudpickle" },
+    { name = "gymnasium" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "torch" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/25/e71fabe1fdce82118a12bd8a92900d9b5c33d2a7e545ebcf5a582a5d23e9/stable_baselines3-2.6.0.tar.gz", hash = "sha256:972ef537a9a8f2b9de06cdca87ef1f33df5fc8239cfe64fed88976d7c799c2f7", size = 214085, upload-time = "2025-03-24T14:33:14.562Z" }
 wheels = [
@@ -3301,22 +3322,22 @@ wheels = [
 
 [[package]]
 name = "tensorboard"
-version = "2.19.0"
+version = "2.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "absl-py", marker = "sys_platform != 'darwin'" },
-    { name = "grpcio", marker = "sys_platform != 'darwin'" },
-    { name = "markdown", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "packaging", marker = "sys_platform != 'darwin'" },
-    { name = "protobuf", marker = "sys_platform != 'darwin'" },
-    { name = "setuptools", marker = "sys_platform != 'darwin'" },
-    { name = "six", marker = "sys_platform != 'darwin'" },
-    { name = "tensorboard-data-server", marker = "sys_platform != 'darwin'" },
-    { name = "werkzeug", marker = "sys_platform != 'darwin'" },
+    { name = "absl-py" },
+    { name = "grpcio" },
+    { name = "markdown" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "pillow" },
+    { name = "protobuf" },
+    { name = "setuptools" },
+    { name = "tensorboard-data-server" },
+    { name = "werkzeug" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/12/4f70e8e2ba0dbe72ea978429d8530b0333f0ed2140cc571a48802878ef99/tensorboard-2.19.0-py3-none-any.whl", hash = "sha256:5e71b98663a641a7ce8a6e70b0be8e1a4c0c45d48760b076383ac4755c35b9a0", size = 5503412, upload-time = "2025-02-12T08:17:27.21Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/d9/a5db55f88f258ac669a92858b70a714bbbd5acd993820b41ec4a96a4d77f/tensorboard-2.20.0-py3-none-any.whl", hash = "sha256:9dc9f978cb84c0723acf9a345d96c184f0293d18f166bb8d59ee098e6cfaaba6", size = 5525680, upload-time = "2025-07-17T19:20:49.638Z" },
 ]
 
 [[package]]
@@ -3325,6 +3346,7 @@ version = "0.7.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7a/13/e503968fefabd4c6b2650af21e110aa8466fe21432cd7c43a84577a89438/tensorboard_data_server-0.7.2-py3-none-any.whl", hash = "sha256:7e0610d205889588983836ec05dc098e80f97b7e7bbff7e994ebb78f578d0ddb", size = 2356, upload-time = "2023-10-23T21:23:32.16Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/85/dabeaf902892922777492e1d253bb7e1264cadce3cea932f7ff599e53fea/tensorboard_data_server-0.7.2-py3-none-macosx_10_9_x86_64.whl", hash = "sha256:9fe5d24221b29625dbc7328b0436ca7fc1c23de4acf4d272f1180856e32f9f60", size = 4823598, upload-time = "2023-10-23T21:23:33.714Z" },
     { url = "https://files.pythonhosted.org/packages/73/c6/825dab04195756cf8ff2e12698f22513b3db2f64925bdd41671bfb33aaa5/tensorboard_data_server-0.7.2-py3-none-manylinux_2_31_x86_64.whl", hash = "sha256:ef687163c24185ae9754ed5650eb5bc4d84ff257aabdc33f0cc6f74d8ba54530", size = 6590363, upload-time = "2023-10-23T21:23:35.583Z" },
 ]
 
@@ -3333,9 +3355,9 @@ name = "tensorboardx"
 version = "2.6.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "packaging", marker = "sys_platform != 'darwin'" },
-    { name = "protobuf", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "protobuf" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2b/c5/d4cc6e293fb837aaf9f76dd7745476aeba8ef7ef5146c3b3f9ee375fe7a5/tensorboardx-2.6.4.tar.gz", hash = "sha256:b163ccb7798b31100b9f5fa4d6bc22dad362d7065c2f24b51e50731adde86828", size = 4769801, upload-time = "2025-06-10T22:37:07.419Z" }
 wheels = [
@@ -3410,7 +3432,7 @@ name = "tokenizers"
 version = "0.21.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "huggingface-hub", marker = "sys_platform != 'darwin'" },
+    { name = "huggingface-hub" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ab/2d/b0fce2b8201635f60e8c95990080f58461cc9ca3d5026de2e900f38a7f21/tokenizers-0.21.2.tar.gz", hash = "sha256:fdc7cffde3e2113ba0e6cc7318c40e3438a4d74bbc62bf04bcc63bdfb082ac77", size = 351545, upload-time = "2025-06-24T10:24:52.449Z" }
 wheels = [
@@ -3481,9 +3503,9 @@ name = "torchvision"
 version = "0.20.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "pillow", marker = "sys_platform != 'darwin'" },
-    { name = "torch", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "torch" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a2/f6/7ff89a9f8703f623f5664afd66c8600e3f09fe188e1e0b7e6f9a8617f865/torchvision-0.20.1-cp310-cp310-manylinux1_x86_64.whl", hash = "sha256:8ffbdf8bf5b30eade22d459f5a313329eeadb20dc75efa142987b53c007098c3", size = 7238975, upload-time = "2024-10-29T17:41:03.374Z" },
@@ -3535,16 +3557,16 @@ name = "transformers"
 version = "4.53.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "filelock", marker = "sys_platform != 'darwin'" },
-    { name = "huggingface-hub", marker = "sys_platform != 'darwin'" },
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
-    { name = "packaging", marker = "sys_platform != 'darwin'" },
-    { name = "pyyaml", marker = "sys_platform != 'darwin'" },
-    { name = "regex", marker = "sys_platform != 'darwin'" },
-    { name = "requests", marker = "sys_platform != 'darwin'" },
-    { name = "safetensors", marker = "sys_platform != 'darwin'" },
-    { name = "tokenizers", marker = "sys_platform != 'darwin'" },
-    { name = "tqdm", marker = "sys_platform != 'darwin'" },
+    { name = "filelock" },
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "pyyaml" },
+    { name = "regex" },
+    { name = "requests" },
+    { name = "safetensors" },
+    { name = "tokenizers" },
+    { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9f/2c/68a0024c311db41bb92d4ec17d22e90b7406a4d28aa18d87662f2bbebcd9/transformers-4.53.1.tar.gz", hash = "sha256:da5a9f66ad480bc2a7f75bc32eaf735fd20ac56af4325ca4ce994021ceb37710", size = 9192189, upload-time = "2025-07-04T08:28:40.571Z" }
 wheels = [
@@ -3556,7 +3578,7 @@ name = "trimesh"
 version = "4.6.13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/68/c2/b97f9fea123b608d0027abb3bb87cfbecfb974ad8f1f034641e5fe4f0312/trimesh-4.6.13.tar.gz", hash = "sha256:2950dd6c3c9c9948a652f7a2966319b47130467bbbf447b254e02b9d90c94f14", size = 804497, upload-time = "2025-06-27T18:34:27.839Z" }
 wheels = [
@@ -3568,7 +3590,7 @@ name = "triton"
 version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "filelock", marker = "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')" },
+    { name = "filelock" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/98/29/69aa56dc0b2eb2602b553881e34243475ea2afd9699be042316842788ff5/triton-3.1.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:6b0dd10a925263abbe9fa37dcde67a5e9b2383fc269fdf59f5657cac38c5d1d8", size = 209460013, upload-time = "2024-10-14T16:05:32.106Z" },
@@ -3665,20 +3687,20 @@ name = "wandb"
 version = "0.12.21"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click", marker = "sys_platform != 'darwin'" },
-    { name = "docker-pycreds", marker = "sys_platform != 'darwin'" },
-    { name = "gitpython", marker = "sys_platform != 'darwin'" },
-    { name = "pathtools", marker = "sys_platform != 'darwin'" },
-    { name = "promise", marker = "sys_platform != 'darwin'" },
-    { name = "protobuf", marker = "sys_platform != 'darwin'" },
-    { name = "psutil", marker = "sys_platform != 'darwin'" },
-    { name = "pyyaml", marker = "sys_platform != 'darwin'" },
-    { name = "requests", marker = "sys_platform != 'darwin'" },
-    { name = "sentry-sdk", marker = "sys_platform != 'darwin'" },
-    { name = "setproctitle", marker = "sys_platform != 'darwin'" },
-    { name = "setuptools", marker = "sys_platform != 'darwin'" },
-    { name = "shortuuid", marker = "sys_platform != 'darwin'" },
-    { name = "six", marker = "sys_platform != 'darwin'" },
+    { name = "click" },
+    { name = "docker-pycreds" },
+    { name = "gitpython" },
+    { name = "pathtools" },
+    { name = "promise" },
+    { name = "protobuf" },
+    { name = "psutil" },
+    { name = "pyyaml" },
+    { name = "requests" },
+    { name = "sentry-sdk" },
+    { name = "setproctitle" },
+    { name = "setuptools" },
+    { name = "shortuuid" },
+    { name = "six" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/7a/de/e96554c5ffbdbee7f390e6a9019da3e51cd064a08ade234cf1c192fb9097/wandb-0.12.21.tar.gz", hash = "sha256:1975ff88c5024923c3321c93cfefb8d9b871543c0b009f34001bf0f31e444b04", size = 1530491, upload-time = "2022-07-05T19:34:02.397Z" }
 wheels = [
@@ -3690,7 +3712,7 @@ name = "warp-lang"
 version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5a/7d/4a80e98139220476db62d9990fadf6d8e93404bc0dab5d6147e69da937c4/warp_lang-1.8.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:373464bee59be37018d134b5924bf8fdb33d1313f484fd1b7c64296971c26ae2", size = 129935644, upload-time = "2025-07-01T18:32:07.543Z" },
@@ -3743,6 +3765,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/9f/69/83029f1f6300c5fb2471d621ab06f6ec6b3324685a2ce0f9777fd4a8b71e/werkzeug-3.1.3.tar.gz", hash = "sha256:60723ce945c19328679790e3282cc758aa4a6040e4bb330f53d30fa546d44746", size = 806925, upload-time = "2024-11-08T15:52:18.093Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/52/24/ab44c871b0f07f491e5d2ad12c9bd7358e527510618cb1b803a88e986db1/werkzeug-3.1.3-py3-none-any.whl", hash = "sha256:54b78bf3716d19a65be4fceccc0d1d7b89e608834989dfae50ea87564639213e", size = 224498, upload-time = "2024-11-08T15:52:16.132Z" },
+]
+
+[[package]]
+name = "widgetsnbextension"
+version = "4.0.16"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/60/bc7a980fc78837d6ef8f5940cca4cadc433364503a4c4d42e2a7a0de3231/widgetsnbextension-4.0.16.tar.gz", hash = "sha256:adeea0ae78f0856ee4945f413299801b82a0a01416303301f39a704282a37b73", size = 1111094, upload-time = "2026-08-18T08:52:55.859Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/34/95/40e17e20046b7bc820d29d09ae84ec157ec8dd6e6f6cd722626292c31b2e/widgetsnbextension-4.0.16-py3-none-any.whl", hash = "sha256:a31a8774885b96fe825462f5d6496166f0c7cae111195b6465c801d230eb5a4e", size = 2225148, upload-time = "2026-08-18T08:52:53.736Z" },
 ]
 
 [[package]]

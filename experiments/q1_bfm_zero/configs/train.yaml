@@ -1,0 +1,8 @@
+algorithm: configs/algorithm/fb_cpr_aux.yaml
+robot: q1/q1_22dof
+learner_updates: 100000
+trainer:
+  online_parallel_envs: 4096
+  update_agent_every: 4096
+  num_seed_steps: 40960
+  buffer_device: cpu

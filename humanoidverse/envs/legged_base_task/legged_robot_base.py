@@ -566,6 +566,7 @@ class LeggedRobotBase(BaseTask):
             adds each terms to the episode sums and to the total reward
         """
         self.rew_buf[:] = 0.
+        reward_components = {} if getattr(self, "_collect_rollout_metrics", False) else None
         for i in range(len(self.reward_functions)):
             name = self.reward_names[i]
             rew_raw = self.reward_functions[i]()
@@ -580,17 +581,38 @@ class LeggedRobotBase(BaseTask):
                 if self.config.rewards.reward_penalty_curriculum:
                     rew *= self.reward_penalty_scale
             self.rew_buf += rew
+            if reward_components is not None:
+                reward_components[name] = rew
             # no curriculum, no scale here
             self.extras["aux_rewards"][name] = rew_raw.clone().detach()
             self.episode_sums[name] += rew
             
         if self.config.rewards.only_positive_rewards:
-            self.rew_buf[:] = torch.clip(self.rew_buf[:], min=0.)
+            clipped = torch.clip(self.rew_buf, min=0.)
+            if reward_components is not None:
+                reward_components["positive_reward_clip"] = clipped - self.rew_buf
+            self.rew_buf[:] = clipped
         # add termination reward after clipping
         if "termination" in self.reward_scales:
             rew = self._reward_termination() * self.reward_scales["termination"]
             self.rew_buf += rew
             self.episode_sums["termination"] += rew
+            if reward_components is not None:
+                reward_components["termination"] = rew
+
+        if reward_components is None:
+            self.extras.pop("_training_metrics", None)
+        else:
+            # Capture the just-executed action and terminal flags before autoreset.
+            self.extras["_training_metrics"] = {
+                "reward": self.rew_buf,
+                "reward_components": reward_components,
+                "done": self.reset_buf.bool().clone(),
+                "timeouts": self.time_out_buf.bool().clone(),
+                "episode_lengths": self.last_episode_length_buf,
+                "action_norm_sum": self.actions.norm(dim=-1).sum(),
+                "action_saturation_rate": self.log_dict["action_clip_frac"],
+            }
 
         if self.use_reward_penalty_curriculum:
             self.log_dict["penalty_scale"] = torch.tensor(self.reward_penalty_scale, dtype=torch.float, device=self.device)
