@@ -17,7 +17,7 @@ import yaml
 from ..g1_bfm_zero_getup.evaluate import DEFAULT_ACTOR, DEFAULT_ASSETS, ROOT
 from ..g1_bfm_zero_getup.rollout import GetUpEpisode
 from ..g1_bfm_zero_getup.simulation import G1Simulation, POSE_AXES
-from .shaping import Prompt, Quality, get_prompts, intermediate_prompts, sequence_prompts
+from .shaping import Prompt, PromptSchedule, Quality, get_prompts, intermediate_prompts, observed_orientation, sequence_prompts
 
 
 COUNT_FIELDS = (
@@ -31,11 +31,12 @@ STYLE_FIELDS = (
 
 
 class Actor:
-    def __init__(self, path, provider):
+    def __init__(self, path, provider, *, obs_dim=721, action_dim=29):
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 1
+        opts.intra_op_num_threads = 4 if provider == "cpu-batch" else 1
         opts.inter_op_num_threads = 1
-        self.batched = provider == "cuda"
+        self.batched = provider in ("cuda", "cpu-batch")
+        self.cuda = provider == "cuda"
         if self.batched:
             import onnx
 
@@ -45,20 +46,25 @@ class Actor:
                 dim.ClearField("dim_value")
                 dim.dim_param = "batch"
             graph.graph.ClearField("value_info")
-            providers = [("CUDAExecutionProvider", {"use_tf32": "0"}), "CPUExecutionProvider"]
+            providers = ["CPUExecutionProvider"]
+            if self.cuda:
+                providers.insert(0, ("CUDAExecutionProvider", {"use_tf32": "0"}))
             with tempfile.TemporaryDirectory(prefix="bfm-getup-") as tmp:
                 batched_model = Path(tmp) / "actor.onnx"
                 onnx.save(graph, batched_model)
                 self.session = ort.InferenceSession(str(batched_model), opts, providers=providers)
-            if self.session.get_providers()[0] != "CUDAExecutionProvider":
+            if self.cuda and self.session.get_providers()[0] != "CUDAExecutionProvider":
                 raise RuntimeError("CUDA ONNX Runtime was requested but failed to load")
         else:
             self.session = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
-        if len(self.session.get_inputs()) != 1 or self.session.get_inputs()[0].shape[1:] != [721]:
-            raise ValueError("Expected the released 29 DoF G1 actor observation")
+        inputs, outputs = self.session.get_inputs(), self.session.get_outputs()
+        if len(inputs) != 1 or inputs[0].name != "actor_obs" or inputs[0].shape[1:] != [obs_dim]:
+            raise ValueError(f"Expected an actor_obs input with {obs_dim} features")
+        if len(outputs) != 1 or outputs[0].name != "action" or outputs[0].shape[1:] != [action_dim]:
+            raise ValueError(f"Expected an action output with {action_dim} values")
 
     def __call__(self, inputs):
-        if self.batched:
+        if self.batched or isinstance(self.session.get_inputs()[0].shape[0], str):
             return self.session.run(["action"], {"actor_obs": inputs})[0]
         return np.concatenate([self.session.run(["action"], {"actor_obs": row[None]})[0] for row in inputs])
 
@@ -82,7 +88,7 @@ def evaluate(model, control, config, actor, jobs, batch_size, record=False):
         batch = jobs[start:start + batch_size]
         episodes = [GetUpEpisode(model, control, config["evaluation"], job[4]) for job in batch]
         qualities = [Quality(ep, config["style"]) for ep in episodes]
-        middle_start = [None] * len(batch)
+        schedules = [PromptSchedule(job[1]) for job in batch]
         if record:
             poses = [[ep.sim.data.qpos.copy()] for ep in episodes]
             scalars = [[ep.scalars()] for ep in episodes]
@@ -95,22 +101,9 @@ def evaluate(model, control, config, actor, jobs, batch_size, record=False):
             inputs = []
             for i in active:
                 episode = episodes[i]
-                prompt = batch[i][1]
-                early = (
-                    prompt.early is not None and episode.steps * episode.dt < prompt.switch_seconds
-                    and episode.peak_height < prompt.switch_height
-                )
-                latent = prompt.stand
-                if early:
-                    latent = prompt.early
-                elif prompt.middle is not None and episode.peak_height < prompt.middle_height:
-                    if middle_start[i] is None:
-                        middle_start[i] = episode.steps
-                    if (episode.steps - middle_start[i]) * episode.dt < prompt.middle_seconds:
-                        latent = prompt.middle
-                inputs.append(episode.sim.policy_input(latent))
+                inputs.append(episode.sim.policy_input(schedules[i].latent(episode)))
             actor_input = np.concatenate(inputs)
-            if actor.batched and len(active) < batch_size:
+            if actor.cuda and len(active) < batch_size:
                 actor_input = np.pad(actor_input, ((0, batch_size - len(active)), (0, 0)))
             actions = actor(actor_input)[:len(active)]
             for i, action in zip(active, actions, strict=True):
@@ -230,13 +223,10 @@ def save_prompts(path, prompts):
 def prompt_jobs(model, prompts, cases):
     data = mj.MjData(model)
     torso_id = model.body("torso_link").id
-    orientation_names = (("prone", "supine"), ("left_side", "right_side"))
     for family, i, qpos in cases:
         data.qpos[:] = qpos
         mj.mj_kinematics(model, data)
-        vertical = data.xmat[torso_id, 6:9]
-        axis = int(np.abs(vertical[:2]).argmax())
-        observed = "upright" if vertical[2] > 0.7 else orientation_names[axis][int(vertical[axis] > 0)]
+        observed = observed_orientation(data.xmat[torso_id, 6:9])
         for name, prompt in prompts.items():
             if ":" not in name:
                 yield name, prompts.get(f"{name}:{observed}", prompt), family, i, qpos

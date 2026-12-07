@@ -12,44 +12,62 @@ import yaml
 
 from .recipe import load_recipe
 from .records import file_identity, interrupt, record_run, save_json
+from .resume import load_resume_recipe, stage_checkpoint
 
 
 def main():
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--motion-file", type=Path, required=True, help="Q1 expert PKL in HumanoidVerse format")
-    parser.add_argument("--robot-usd", type=Path, required=True)
-    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--motion-file", type=Path, help="Q1 expert PKL in HumanoidVerse format")
+    parser.add_argument("--robot-usd", type=Path)
+    parser.add_argument("--device")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--num-envs", type=int)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--updates", type=int, help="Total agent.update calls from fresh initialization")
+    parser.add_argument("--resume", type=Path, help="Managed Q1 run directory containing a complete checkpoint")
+    parser.add_argument("--env-steps", type=int, help="Cumulative environment-step target for resumed training")
     parser.add_argument("--outputs", type=Path, default=root / "outputs")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
-    if not args.device.startswith("cuda:"):
+    if args.device is not None and not args.device.startswith("cuda:"):
         parser.error("The official Isaac Sim recipe requires a CUDA device")
     if os.environ.get("WORLD_SIZE", "1") != "1":
         parser.error("The official trainer uses a single process")
-    if args.config is None:
-        variant = "smoke.yaml" if args.smoke else "train.yaml"
-        args.config = root / "experiments" / "q1_bfm_zero" / "configs" / variant
-    if args.smoke and args.updates is not None:
-        parser.error("The smoke preset has a fixed budget. Select a separate config for a custom check.")
     # Upstream Hydra and the launcher both resolve paths relative to the repo.
     os.chdir(root)
-    cfg, preset, updates, usd, motions = load_recipe(root, args)
-    resources = {
-        "robot_usd": file_identity(usd), "expert_motions": file_identity(motions),
-        **{f"usd_layer/{p.name}": file_identity(p) for p in sorted((usd.parent / "configuration").glob("*.usd*"))},
-    }
-    if (manifest := motions.parent / "manifest.json").is_file():
-        resources["expert_manifest"] = file_identity(manifest)
+    resumed = None
+    if args.resume is not None:
+        if args.env_steps is None or args.smoke or any(
+            value is not None for value in (args.config, args.motion_file, args.robot_usd, args.num_envs, args.seed, args.updates)
+        ):
+            parser.error("--resume requires --env-steps and uses the saved recipe.")
+        cfg, preset, updates, resources, resumed = load_resume_recipe(args)
+    else:
+        if args.env_steps is not None or args.motion_file is None or args.robot_usd is None:
+            parser.error("Fresh training requires --motion-file and --robot-usd. Use --env-steps with --resume.")
+        if args.config is None:
+            variant = "smoke.yaml" if args.smoke else "train.yaml"
+            args.config = root / "experiments" / "q1_bfm_zero" / "configs" / variant
+        if args.smoke and args.updates is not None:
+            parser.error("The smoke preset has a fixed budget. Select a separate config for a custom check.")
+        args.device = args.device or "cuda:0"
+        cfg, preset, updates, usd, motions = load_recipe(root, args)
+        resources = {
+            "robot_usd": file_identity(usd), "expert_motions": file_identity(motions),
+            **{f"usd_layer/{p.name}": file_identity(p) for p in sorted((usd.parent / "configuration").glob("*.usd*"))},
+        }
+        if (manifest := motions.parent / "manifest.json").is_file():
+            resources["expert_manifest"] = file_identity(manifest)
+
+    snapshot = {"learner_updates": updates, "trainer": cfg.model_dump(mode="json")}
+    if resumed is not None:
+        snapshot["resume"] = resumed.provenance()
     if args.validate_only:
         runs_dir = "_checks" if args.smoke else "q1_bfm_zero"
-        cfg = cfg.model_copy(update={"work_dir": str(args.outputs.resolve() / runs_dir / "<run_id>")})
-        print(yaml.safe_dump({"learner_updates": updates, "trainer": cfg.model_dump(mode="json"), "resources": resources}))
+        snapshot["trainer"]["work_dir"] = str(args.outputs.resolve() / runs_dir / "<run_id>")
+        print(yaml.safe_dump({**snapshot, "resources": resources}))
         return
 
     with record_run(
@@ -57,13 +75,22 @@ def main():
         smoke=args.smoke, resources=resources, argv=sys.argv.copy(),
     ) as (run, metadata):
         cfg = cfg.model_copy(update={"work_dir": str(run)})
-        snapshot = {"learner_updates": updates, "trainer": cfg.model_dump(mode="json")}
+        snapshot["trainer"]["work_dir"] = str(run)
         config_path = run / "config.yaml"
         config_path.write_text(yaml.safe_dump(snapshot, sort_keys=False))
-        _train(cfg, run, args.smoke, snapshot, config_path, metadata)
+        start_updates = 0
+        if resumed is not None:
+            metadata.update(operation="resume", resume=resumed.provenance())
+            save_json(run / "metadata.json", metadata)
+            print(f"[resume] Staging checkpoint from {resumed.checkpoint}", flush=True)
+            metadata["resume"]["files"] = stage_checkpoint(resumed, run)
+            save_json(run / "metadata.json", metadata)
+            print(f"[resume] Checkpoint staged at {resumed.environment_steps} environment steps", flush=True)
+            start_updates = resumed.learner_updates
+        _train(cfg, run, args.smoke, snapshot, config_path, metadata, start_updates=start_updates)
 
 
-def _train(cfg, run, smoke, snapshot, config_path, metadata):
+def _train(cfg, run, smoke, snapshot, config_path, metadata, *, start_updates=0):
     import torch
     from omegaconf import OmegaConf
     from humanoidverse.train import Workspace
@@ -77,6 +104,7 @@ def _train(cfg, run, smoke, snapshot, config_path, metadata):
     save_json(run / "metadata.json", metadata)
 
     with TrainingMonitor(run) as monitor:
+        monitor.learner_updates = start_updates
         try:
             # Only forward Isaac's device flag to the simulator startup parser.
             sys.argv = original_argv[:1] + ["--device", cfg.env.device]

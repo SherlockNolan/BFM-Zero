@@ -17,9 +17,10 @@ POSE_AXES = {
 
 
 class G1Simulation:
-    def __init__(self, model, control, cfg):
+    def __init__(self, model, control, cfg, *, ground_height=None):
         self.model = model
         self.data = mj.MjData(model)
+        self.ground_height = ground_height
         self.substeps = int(round(cfg["control_dt"] / cfg["physics_dt"]))
         if not np.isclose(self.substeps * cfg["physics_dt"], cfg["control_dt"]):
             raise ValueError("Control period must be an integer number of physics steps")
@@ -29,11 +30,14 @@ class G1Simulation:
         self.vidx = model.jnt_dofadr[joints]
         self.actuators = np.array([np.where(model.actuator_trnid[:, 0] == j)[0].item() for j in joints])
         self.position_limits = model.jnt_range[joints].T
-        self.torque_limits = model.actuator_ctrlrange[self.actuators, 1]
+        self.torque_limits = np.asarray(control.get("torque_limits", model.actuator_ctrlrange[self.actuators, 1]))
         self.home = np.array(control["observation"]["policy"]["dof_pos_minus_default"]["default_pos"])
         self.gyro_scale = float(control["observation"]["policy"]["base_ang_vel"]["scale"])
         self.action_scale = np.array([control["action_scale"][name] for name in names])
         self.action_rescale = float(control["action_rescale"])
+        self.action_limit = control.get("action_limit")
+        self.clip_position_target = control.get("clip_position_target", True)
+        self.history_includes_current = control.get("history_includes_current", True)
         self.kp, self.kd = (
             np.array([next(value for pattern, value in control[table].items() if re.fullmatch(pattern, name)) for name in names])
             for table in ("joint_kp", "joint_kd")
@@ -45,11 +49,20 @@ class G1Simulation:
         self.floor = model.geom("floor").id
         self.body_weight = model.body_mass.sum() * abs(model.opt.gravity[2])
         self.foot_index = {body: i for i, foot in enumerate(self.feet) for body in self._descendants(foot)}
-        wrists = [model.body(f"{side}_wrist_yaw_link").id for side in ("left", "right")]
+        hand_bodies = control.get("hand_bodies", ["left_wrist_yaw_link", "right_wrist_yaw_link"])
+        wrists = [model.body(name).id for name in hand_bodies]
         self.hand_index = {body: i for i, wrist in enumerate(wrists, start=4) for body in self._descendants(wrist)}
-        self.last_action = np.zeros(29, dtype=np.float32)
-        self.history = np.zeros((4, 93), dtype=np.float32)
-        self.torque = np.zeros(29)
+        self.hand_contact_min_x = control.get("hand_contact_min_x_m")
+        self.head_contact_radius = control.get("head_contact_radius_m", 0.16)
+        n = len(names)
+        self.state_dim = 2 * n + 6
+        self.history_columns = (
+            slice(self.state_dim, None), slice(2 * n + 3, self.state_dim),
+            slice(0, n), slice(n, 2 * n), slice(2 * n, 2 * n + 3),
+        )
+        self.last_action = np.zeros(n, dtype=np.float32)
+        self.history = np.zeros((4, 3 * n + 6), dtype=np.float32)
+        self.torque = np.zeros(n)
 
     def _descendants(self, parent):
         result = {parent}
@@ -74,8 +87,11 @@ class G1Simulation:
             else:
                 load[2] += vertical
                 if body in self.hand_index:
-                    load[self.hand_index[body]] += vertical
-                if np.linalg.norm(contact.pos - self.data.xpos[self.head]) < 0.16:
+                    if self.hand_contact_min_x is None or (
+                        (contact.pos - self.data.xpos[body]) @ self.data.xmat[body, [0, 3, 6]]
+                    ) >= self.hand_contact_min_x:
+                        load[self.hand_index[body]] += vertical
+                if np.linalg.norm(contact.pos - self.data.xpos[self.head]) < self.head_contact_radius:
                     load[3] += vertical
         return load / self.body_weight
 
@@ -86,9 +102,14 @@ class G1Simulation:
         for foot in self.feet:
             mj.mj_objectVelocity(self.model, data, mj.mjtObj.mjOBJ_BODY, foot, velocity, 0)
             foot_speed.append(float(np.linalg.norm(velocity[3:5])))
+        pelvis_height = float(data.qpos[2])
+        head_height = float(data.xpos[self.head, 2])
+        if self.ground_height is not None:
+            pelvis_height -= self.ground_height(data, data.qpos[:2])
+            head_height -= self.ground_height(data, data.xpos[self.head, :2])
         return Posture(
-            float(data.qpos[2]),
-            float(data.xpos[self.head, 2]),
+            pelvis_height,
+            head_height,
             float(data.xmat[self.torso, 8]),
             float(np.linalg.norm(data.qvel[:3])),
             float(np.linalg.norm(data.qvel[3:6])),
@@ -107,17 +128,24 @@ class G1Simulation:
             -data.xmat[self.pelvis, 6:9],
             self.gyro_scale * data.qvel[3:6],
         ))
-        self.history[1:] = self.history[:-1].copy()
-        self.history[0, :64] = state
-        self.history[0, 64:] = self.last_action
-        history = [self.history[:, part].reshape(-1) for part in (
-            slice(64, 93), slice(61, 64), slice(0, 29), slice(29, 58), slice(58, 61),
-        )]
-        return np.concatenate((state, self.last_action, *history, latent)).astype(np.float32)[None, :]
+        if self.history_includes_current:
+            self._append_history(state)
+        history = [self.history[:, part].reshape(-1) for part in self.history_columns]
+        observation = np.concatenate((state, self.last_action, *history, latent)).astype(np.float32)[None, :]
+        if not self.history_includes_current:
+            self._append_history(state)
+        return observation
 
-    def reset(self, qpos):
+    def _append_history(self, state):
+        self.history[1:] = self.history[:-1].copy()
+        self.history[0, :self.state_dim] = state
+        self.history[0, self.state_dim:] = self.last_action
+
+    def reset(self, qpos, qvel=None):
         mj.mj_resetData(self.model, self.data)
         self.data.qpos[:] = qpos
+        if qvel is not None:
+            self.data.qvel[:] = qvel
         self.last_action.fill(0)
         self.history.fill(0)
         self.torque.fill(0)
@@ -125,8 +153,13 @@ class G1Simulation:
         return self.posture(self._ground_load())
 
     def step(self, action):
-        self.last_action[:] = np.clip(action, -1, 1) * self.action_rescale
-        target = np.clip(self.home + self.last_action * self.action_scale, *self.position_limits)
+        if self.action_limit is None:
+            self.last_action[:] = np.clip(action, -1, 1) * self.action_rescale
+        else:
+            self.last_action[:] = np.clip(action * self.action_rescale, -self.action_limit, self.action_limit)
+        target = self.home + self.last_action * self.action_scale
+        if self.clip_position_target:
+            target = np.clip(target, *self.position_limits)
         accumulated_load = np.zeros(6)
         for _ in range(self.substeps):
             self.torque[:] = (

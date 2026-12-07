@@ -7,10 +7,10 @@ from .simulation import G1Simulation
 
 
 class GetUpEpisode:
-    def __init__(self, model, control, cfg, qpos):
+    def __init__(self, model, control, cfg, qpos, *, qvel=None, ground_height=None):
         self.cfg = cfg
-        self.sim = G1Simulation(model, control, cfg)
-        self.pose = self.sim.reset(qpos)
+        self.sim = G1Simulation(model, control, cfg, ground_height=ground_height)
+        self.pose = self.sim.reset(qpos, qvel)
         self.dt = cfg["control_dt"]
         self.limit = round(cfg["horizon_seconds"] / self.dt)
         self.required_hold = round(cfg["hold_seconds"] / self.dt)
@@ -42,7 +42,7 @@ class GetUpEpisode:
         self.peak_height = max(self.peak_height, pose.pelvis_height)
         new_headstand = (
             not self.headstand and pose.torso_up < -0.5
-            and pose.pelvis_height - pose.head_height > 0.20
+            and pose.pelvis_height - pose.head_height > self.cfg["reward"].get("headstand_height_gap_m", 0.20)
             and pose.head_load > self.cfg["reward"]["headstand_min_load_bw"]
         )
         self.headstand |= new_headstand

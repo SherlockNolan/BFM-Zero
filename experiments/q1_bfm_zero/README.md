@@ -49,3 +49,17 @@ Use the same environment variables with the full expert pack and `--updates 1000
 ```
 
 The initial and periodic tracking evaluator exercises the expert clip set used by the upstream prioritization routine. Full-length playback of those source sequences is useful for another evaluation view and an independently held-out benchmark requires a separate source split.
+
+## Resume with a cumulative environment-step target
+
+Use the parent run directory that contains `config.json`, `metadata.json` and the native checkpoint. The new run keeps the saved training recipe and restores the model, optimizers and full replay. The simulator and random state initialize again, and the native tracking evaluator recomputes expert sampling priorities at the restored step. TensorBoard continues to use cumulative environment transitions and learner updates.
+
+```bash
+PYTHONUTF8=1 CUDA_DEVICE_ORDER=PCI_BUS_ID OMNI_KIT_ACCEPT_EULA=YES \
+  .venv/bin/python -u scripts/train_q1.py \
+  --resume outputs/q1_bfm_zero/20261207T042112Z_seed4728_b5f84066 \
+  --env-steps 200000000 --device cuda:2 \
+  --outputs /home/mole/.local/share/BFM-Zero/outputs
+```
+
+The target rounds up to a complete parallel environment step. The new run records the requested target and source file hashes. Allow room for the two full checkpoints needed when publishing a new snapshot atomically.

@@ -660,8 +660,12 @@ class Workspace:
             self.agent.save(str(staging))
             if self.cfg.checkpoint_buffer:
                 replay_buffer["train"].save(staging / "buffers" / "train")
+            status = {"time": time, "replay_format": "explicit_successor_v1"}
+            monitor = getattr(self, "monitor", None)
+            if monitor is not None:
+                status["learner_updates"] = monitor.learner_updates
             with (staging / "train_status.json").open("w") as f:
-                json.dump({"time": time, "replay_format": "explicit_successor_v1"}, f, indent=4)
+                json.dump(status, f, indent=4)
             if previous.exists():
                 shutil.rmtree(previous)
             if checkpoint_dir.exists():

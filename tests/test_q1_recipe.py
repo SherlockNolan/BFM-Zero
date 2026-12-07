@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from bfm_zero_q1.recipe import environment_budget, load_recipe
+from bfm_zero_q1.resume import resumed_budget, stage_checkpoint
 
 
 class OnlineBudgetTests(unittest.TestCase):
@@ -33,3 +34,28 @@ class OnlineBudgetTests(unittest.TestCase):
             environment_budget(3, num_envs=8, seed_steps=80, update_every=10, updates_per_tick=1),
             128,
         )
+
+    def test_resume_counts_atomic_vector_steps_and_skips_initial_update(self):
+        self.assertEqual(
+            resumed_budget(25_645_056, 200_000_000, num_envs=4096, seed_steps=40_960, update_every=4096, updates_per_tick=16),
+            (200_003_584, 681_072),
+        )
+
+    def test_staging_keeps_resume_payload_independent_of_parent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            parent = root / "parent"
+            checkpoint = parent / "checkpoint"
+            checkpoint.mkdir(parents=True)
+            (parent / "config.json").write_text("{}")
+            original = checkpoint / "train_status.json"
+            original.write_text('{"time": 120}')
+            run = root / "resume"
+            run.mkdir()
+            copied = stage_checkpoint(SimpleNamespace(source_run=parent, checkpoint=checkpoint), run)
+            self.assertEqual(copied["train_status.json"]["bytes"], original.stat().st_size)
+            self.assertEqual((run / "config.json").read_text(), "{}")
+            replica = run / "checkpoint" / "train_status.json"
+            self.assertEqual(replica.read_text(), original.read_text())
+            replica.write_text('{"time": 128}')
+            self.assertEqual(original.read_text(), '{"time": 120}')

@@ -1,0 +1,29 @@
+physics_dt: 0.005
+control_dt: 0.02
+horizon_seconds: 10.0
+hold_seconds: 3.0
+standing:
+  pelvis_height_m: 0.38
+  head_height_m: 0.76
+  torso_up: 0.9396926
+  max_root_speed_m_s: 0.30
+  max_root_angular_speed_rad_s: 1.0
+  max_foot_speed_m_s: 0.10
+  min_each_foot_load_bw: 0.05
+  max_other_load_bw: 0.05
+reward:
+  potential_weight: 2.0
+  time_cost_per_s: 0.25
+  standing_bonus_per_s: 0.5
+  effort_cost_per_s: 0.10
+  slip_cost_per_s: 0.10
+  success_bonus: 10.0
+  timeout_cost: 5.0
+  invalid_cost: 20.0
+  headstand_cost: 5.0
+  headstand_min_load_bw: 0.10
+  headstand_height_gap_m: 0.12
+inference:
+  softmax_temperature: 10.0
+  goal_pelvis_height_m: 0.43
+  goal_head_height_m: 0.80

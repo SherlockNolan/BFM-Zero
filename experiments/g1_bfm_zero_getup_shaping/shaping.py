@@ -19,6 +19,38 @@ class Prompt:
     middle_height: float = 0.54
 
 
+class PromptSchedule:
+    def __init__(self, prompt):
+        self.prompt = prompt
+        self.middle_start = None
+        self.phase = "Standing"
+
+    def latent(self, episode):
+        p = self.prompt
+        if (
+            p.early is not None and episode.steps * episode.dt < p.switch_seconds
+            and episode.peak_height < p.switch_height
+        ):
+            self.phase = "Low support"
+            return p.early
+        if p.middle is not None and episode.peak_height < p.middle_height:
+            if self.middle_start is None:
+                self.middle_start = episode.steps
+            if (episode.steps - self.middle_start) * episode.dt < p.middle_seconds:
+                self.phase = "Weight transfer"
+                return p.middle
+        self.phase = "Standing"
+        return p.stand
+
+
+def observed_orientation(up_in_body):
+    if up_in_body[2] > 0.7:
+        return "upright"
+    axis = int(np.abs(up_in_body[:2]).argmax())
+    names = (("prone", "supine"), ("left_side", "right_side"))
+    return names[axis][int(up_in_body[axis] > 0)]
+
+
 def prompt_from_scores(features, scores, temperature):
     weights = temperature * scores
     weights = scores * np.exp(weights - weights.max())
@@ -198,7 +230,8 @@ class Quality:
             self.assist_time = time
         if (
             self.transfer_time is None and self.assist_time is not None and time > self.assist_time
-            and pose.pelvis_height >= 0.48 and min(pose.foot_load) >= 0.06
+            and pose.pelvis_height >= cfg.get("transfer_min_height_m", 0.48)
+            and min(pose.foot_load) >= cfg.get("transfer_min_each_foot_bw", 0.06)
             and sum(pose.foot_load) >= cfg["transfer_min_feet_bw"] and hand < cfg["hand_min_bw"]
             and not episode.headstand
         ):

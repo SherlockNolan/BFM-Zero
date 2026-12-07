@@ -14,7 +14,7 @@ Q1 入口把事件写到 `<run>/tensorboard/`，用 `<run>/metrics/scalars.jsonl
 | `Reward/replay/` | `discriminator_step_mean` 与 `normalized_aux_step_mean` 是 learner 在 replay 中报告的判别奖励均值和归一化后的辅助奖励均值。`<component>_weighted_step_mean` 用该项 replay 原始均值乘官方辅助权重，在归一化之前计算。 |
 | `Metrics/Task/tracking/` | 官方 evaluator 的 `emd`、`proximity`、`distance` 及 `obs_state_*` 与关节角误差指标。关节角、角速度、角加速度 L2 的单位分别是 rad、rad/s、rad/s²，按时间再按动作取均值。`_std` 是跨动作标准差。 |
 | `Rollout/` | `replay_size` 为在线 buffer 内的真实环境转移条数。`fb_value_mean`、`discriminator_value_mean`、`aux_value_mean` 来自 actor 更新使用的 replay batch。 |
-| `Perf/` | `learner_updates` 是本次进程完成的 learner 更新数。`log_window_time`、`collection_time`、`learning_time` 为窗口内墙钟秒数，采集包含策略推理、仿真和写 replay。`total_fps` 是环境步数除以整个窗口耗时，`env_steps_per_second` 仅除以采集耗时。计时沿用运行中的同步行为。 |
+| `Perf/` | `learner_updates` 是累计 learner 更新数，续训从来源 checkpoint 的计数开始。`log_window_time`、`collection_time`、`learning_time` 为窗口内墙钟秒数，采集包含策略推理、仿真和写 replay。`total_fps` 是环境步数除以整个窗口耗时，`env_steps_per_second` 仅除以采集耗时。计时沿用运行中的同步行为。 |
 
 旧的训练日志把 `fb_loss`、`actor_loss`、`critic_loss` 等 learner 字段直接打印和落 CSV，评估汇总供 W&B 使用。Q1 TensorBoard 将它们映射到上面的命名空间。对 checkpoint 和进度用实际计数，训练与评估共用同一横轴。当前 evaluator 提供跟踪误差和 proximity，图中记录这些原生指标。
 
