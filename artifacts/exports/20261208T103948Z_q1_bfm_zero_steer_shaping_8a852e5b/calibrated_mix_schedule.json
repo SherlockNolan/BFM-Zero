@@ -1,0 +1,85 @@
+{
+  "name": "calibrated_mix",
+  "acceleration": 2.4,
+  "bearing_rate": 480.0,
+  "latent_tau": 0.12,
+  "feedback_gain": 0.0,
+  "maximum_prompt_m_s": 2.5,
+  "mapping": [
+    {
+      "target_m_s": 0.0,
+      "reward": "tutorial",
+      "prompt_m_s": 0.0
+    },
+    {
+      "target_m_s": 0.2,
+      "reward": "vector",
+      "prompt_m_s": 0.7
+    },
+    {
+      "target_m_s": 0.3,
+      "reward": "progress_gait",
+      "prompt_m_s": 0.3
+    },
+    {
+      "target_m_s": 0.4,
+      "reward": "progress_gait",
+      "prompt_m_s": 0.3
+    },
+    {
+      "target_m_s": 0.55,
+      "reward": "progress_tight",
+      "prompt_m_s": 0.3
+    },
+    {
+      "target_m_s": 0.7,
+      "reward": "progress_broad",
+      "prompt_m_s": 0.4
+    },
+    {
+      "target_m_s": 0.85,
+      "reward": "tutorial",
+      "prompt_m_s": 0.55
+    },
+    {
+      "target_m_s": 1.0,
+      "reward": "tutorial_progress",
+      "prompt_m_s": 0.55
+    },
+    {
+      "target_m_s": 1.2,
+      "reward": "speed_heading",
+      "prompt_m_s": 1.4
+    },
+    {
+      "target_m_s": 1.4,
+      "reward": "speed_heading",
+      "prompt_m_s": 1.4
+    },
+    {
+      "target_m_s": 1.6,
+      "reward": "tutorial_progress",
+      "prompt_m_s": 1.8
+    },
+    {
+      "target_m_s": 1.8,
+      "reward": "tutorial",
+      "prompt_m_s": 1.8
+    },
+    {
+      "target_m_s": 2.0,
+      "reward": "tutorial",
+      "prompt_m_s": 1.8
+    },
+    {
+      "target_m_s": 2.2,
+      "reward": "tutorial",
+      "prompt_m_s": 1.8
+    },
+    {
+      "target_m_s": 2.5,
+      "reward": "tutorial",
+      "prompt_m_s": 1.8
+    }
+  ]
+}

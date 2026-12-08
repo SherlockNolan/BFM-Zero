@@ -1,0 +1,28 @@
+{
+  "checkpoint": "/home/mole/.local/share/BFM-Zero/outputs/q1_bfm_zero/20261207T111323Z_seed4728_6c28c553/checkpoint/model",
+  "replay": "/home/mole/.local/share/BFM-Zero/outputs/q1_bfm_zero/20261207T111323Z_seed4728_6c28c553/checkpoint/buffers/train/buffer.hdf5",
+  "inference_seed": 4728,
+  "train_status": {
+    "time": 131256320,
+    "replay_format": "explicit_successor_v1",
+    "learner_updates": 512528
+  },
+  "successor_samples": 40960,
+  "onnx_parity": {
+    "actor_max_abs": 3.3676624298095703e-06,
+    "backward_max_abs": 9.775161743164062e-06
+  },
+  "actor_input": [
+    "state:50",
+    "last_action:22",
+    "history_actor:288",
+    "latent:256"
+  ],
+  "source_model_bytes": 3340439268,
+  "sha256": {
+    "actor.onnx": "d5e8dd5681ba084c92f7b47c68189fa28b0b8719451833627be4ac1cbcca05f5",
+    "backward.onnx": "2fda6d6d79a8c75628d91b7649a1f6c714d759b16210c56c9e9f1ae25092fdc1",
+    "successor_states.npz": "d6318f398bd0feb09fa2fe7747a91521d8ebc3a7b070db252af4ac932b4e7e57",
+    "deploy_policy.yaml": "0dc29f23b10b0c201f04a93be74900abdab771b6706b7adfe77d8d28391580ef"
+  }
+}

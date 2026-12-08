@@ -31,7 +31,7 @@ STYLE_FIELDS = (
 
 
 class Actor:
-    def __init__(self, path, provider, *, obs_dim=721, action_dim=29):
+    def __init__(self, path, provider, *, obs_dim=721, action_dim=29, gpu_memory_limit_mb=None):
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 4 if provider == "cpu-batch" else 1
         opts.inter_op_num_threads = 1
@@ -48,13 +48,18 @@ class Actor:
             graph.graph.ClearField("value_info")
             providers = ["CPUExecutionProvider"]
             if self.cuda:
-                providers.insert(0, ("CUDAExecutionProvider", {"use_tf32": "0"}))
+                options = {"use_tf32": "0"}
+                if gpu_memory_limit_mb is not None:
+                    options.update(gpu_mem_limit=str(gpu_memory_limit_mb * 1024**2), arena_extend_strategy="kSameAsRequested")
+                providers.insert(0, ("CUDAExecutionProvider", options))
             with tempfile.TemporaryDirectory(prefix="bfm-getup-") as tmp:
                 batched_model = Path(tmp) / "actor.onnx"
                 onnx.save(graph, batched_model)
                 self.session = ort.InferenceSession(str(batched_model), opts, providers=providers)
             if self.cuda and self.session.get_providers()[0] != "CUDAExecutionProvider":
                 raise RuntimeError("CUDA ONNX Runtime was requested but failed to load")
+            if self.cuda and gpu_memory_limit_mb is not None:
+                self.session.disable_fallback()
         else:
             self.session = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
         inputs, outputs = self.session.get_inputs(), self.session.get_outputs()

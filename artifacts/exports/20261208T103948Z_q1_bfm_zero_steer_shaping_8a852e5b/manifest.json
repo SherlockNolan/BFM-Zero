@@ -1,0 +1,24 @@
+{
+  "export_id": "20261208T103948Z_q1_bfm_zero_steer_shaping_8a852e5b",
+  "schedule": "calibrated_mix",
+  "best_fixed_reward": "tutorial",
+  "checkpoint": {
+    "time": 131256320,
+    "replay_format": "explicit_successor_v1",
+    "learner_updates": 512528
+  },
+  "source_onnx_export": "/pfs/pfs-oHNwH0/zhangyu/code/RoboCup/GeneralTracker/repos/BFM-Zero/artifacts/exports/20261208T100715Z_q1_steer_inputs_7bc1d31c/q1_latest",
+  "actor_sha256": "d5e8dd5681ba084c92f7b47c68189fa28b0b8719451833627be4ac1cbcca05f5",
+  "scene": "/pfs/pfs-oHNwH0/zhangyu/code/HumanoidPlayground/assets/robots/q1/q1_bfm_zero_repaired.xml",
+  "scene_sha256": "2b6fe6ce0a1fba351562869950337dc2a00bd6c6328857cc4ff8144ff1934fba",
+  "control_hz": 50,
+  "gpu_used_for_evaluation": "1",
+  "smp_prior": "/pfs/pfs-oHNwH0/zhangyu/code/smp/datasets/pretrain_ckpt/repro_lafan_run1_subject2/20260930_155112/q1_run_best.pt",
+  "smp_prior_sha256": "55714d4fb078e804fe2a286908ea42b5065f74b11d26efff20d3bee29b4ceb37",
+  "smp_training_env_config": "/pfs/pfs-oHNwH0/zhangyu/code/smp/outputs/smp_steering_q1/2026-09-30_15-55-18_repro_20260930_155112_q1_run_gpu4/params/env.yaml",
+  "selection_report": "/pfs/pfs-oHNwH0/zhangyu/code/RoboCup/GeneralTracker/repos/BFM-Zero/outputs/_analysis/20261208T103948Z_q1_bfm_zero_steer_shaping_8a852e5b/report.md",
+  "sha256": {
+    "calibrated_mix_latent.npz": "6c6ff52be4415b15bccac5a5aa3f3e55849345a2e5e1fbee7a0b6c1feeddd4d5",
+    "calibrated_mix_schedule.json": "f75a408730c8930441823f926df24d76a27c73b3bbe4fa820fab46440e837d06"
+  }
+}

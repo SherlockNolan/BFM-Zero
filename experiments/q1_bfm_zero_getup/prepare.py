@@ -74,6 +74,8 @@ def sampled_replay(path, seed, batches, width):
             "state": "next-observation-state", "privileged": "next-observation-privileged_state",
             "qpos": "next-qpos",
         }
+        if "next-qvel" in replay:
+            fields["qvel"] = "next-qvel"
         result = {k: np.concatenate([replay[key][t, e] for t, e in blocks]) for k, key in fields.items()}
         t, e = blocks[0]
         e = slice(e.start, e.start + 32)
@@ -144,9 +146,13 @@ def main():
         parser.error(f"Export directory exists at {args.output}")
     source = run / "checkpoint/model"
     replay = run / "checkpoint/buffers/train/buffer.hdf5"
+    status_path = run / "checkpoint/train_status.json"
+    status = status_path.read_bytes() if status_path.is_file() else None
     actor, backward = load_modules(source)
     print("Loaded actor and backward map from final checkpoint", flush=True)
     samples, parity = sampled_replay(replay, args.seed, args.batches, args.width)
+    if status is not None and status_path.read_bytes() != status:
+        raise RuntimeError("Checkpoint changed during export. Retry with a complete checkpoint.")
     print(f"Read {len(parity)} parity inputs and {len(samples['state'])} replay successor states", flush=True)
     with TemporaryDirectory(prefix="q1_bfm_zero_", dir=args.output.parent) as temp:
         directory = Path(temp)
@@ -162,11 +168,12 @@ def main():
                 backward(torch.from_numpy(samples["state"][lo:lo+4096]), torch.from_numpy(samples["privileged"][lo:lo+4096]))
                 for lo in range(0, len(samples["state"]), 4096)
             ]).numpy()
-        np.savez_compressed(directory / "successor_states.npz", privileged=samples["privileged"],
-                            qpos=samples["qpos"], embedding=features)
+        successor = {key: samples[key] for key in ("privileged", "qpos", "qvel") if key in samples}
+        np.savez_compressed(directory / "successor_states.npz", **successor, embedding=features)
         (directory / "deploy_policy.yaml").write_text(yaml.safe_dump(control_config(), sort_keys=False))
         manifest = {
             "checkpoint": str(source), "replay": str(replay), "inference_seed": args.seed,
+            "train_status": None if status is None else json.loads(status),
             "successor_samples": len(features), "onnx_parity": errors,
             "actor_input": ["state:50", "last_action:22", "history_actor:288", "latent:256"],
             "source_model_bytes": (source / "model.safetensors").stat().st_size,

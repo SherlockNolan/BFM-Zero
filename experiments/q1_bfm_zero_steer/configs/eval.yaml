@@ -1,0 +1,16 @@
+physics_dt: 0.005
+control_dt: 0.02
+horizon_s: 10.0
+warmup_s: 2.0
+fall_height_m: 0.24
+fall_torso_up: 0.5
+fall_hold_s: 0.2
+min_direction_speed_m_s: 0.15
+reset_joint_noise_rad: 0.02
+standing_height_m: 0.38
+latent_temperature: 10.0
+prompt_angle_step_deg: 15
+speed_knots_m_s: [0.0, 0.3, 0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
+forward_speeds_m_s: [1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
+world_speeds_m_s: [0.7, 1.5]
+world_directions_deg: [-135, -90, -45, 0, 45, 90, 135, 180]

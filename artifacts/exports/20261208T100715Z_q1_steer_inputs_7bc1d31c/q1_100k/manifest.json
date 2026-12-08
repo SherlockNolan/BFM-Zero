@@ -1,0 +1,27 @@
+{
+  "checkpoint": "/data/zhangyu/code/RoboCup/GeneralTracker/repos/BFM-Zero/outputs/q1_bfm_zero/20261207T042112Z_seed4728_b5f84066/checkpoint/model",
+  "replay": "/data/zhangyu/code/RoboCup/GeneralTracker/repos/BFM-Zero/outputs/q1_bfm_zero/20261207T042112Z_seed4728_b5f84066/checkpoint/buffers/train/buffer.hdf5",
+  "inference_seed": 4728,
+  "train_status": {
+    "time": 25645056,
+    "replay_format": "explicit_successor_v1"
+  },
+  "successor_samples": 40960,
+  "onnx_parity": {
+    "actor_max_abs": 1.3113021850585938e-06,
+    "backward_max_abs": 4.887580871582031e-06
+  },
+  "actor_input": [
+    "state:50",
+    "last_action:22",
+    "history_actor:288",
+    "latent:256"
+  ],
+  "source_model_bytes": 3340439268,
+  "sha256": {
+    "actor.onnx": "83c7f762eb696eae3441c80b41195b9ebeac4e8077a06e8ca7e492b6ffe337b3",
+    "backward.onnx": "944cb9ab75012a536fb277b9aa0381009fb4ec5f916d6fb6d8de28f6a9b8cb3b",
+    "successor_states.npz": "2ab85ad787954251d27e9cd8354098a4243628315d90c31434d35c68fa223621",
+    "deploy_policy.yaml": "0dc29f23b10b0c201f04a93be74900abdab771b6706b7adfe77d8d28391580ef"
+  }
+}
