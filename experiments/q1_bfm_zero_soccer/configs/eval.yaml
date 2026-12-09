@@ -1,0 +1,31 @@
+seeds: [68821, 68822, 68823]
+prekick_lead_s: 0.8
+post_strike_s: 3.6
+goal_xy_m: [5.0, 0.0]
+goal_half_width_m: 0.5
+motion_lookahead_discount: 0.8
+contact_force_n: 1.0
+outgoing_window_s: 0.12
+min_target_speed_m_s: 0.2
+min_target_speed_gain_m_s: 0.2
+max_outgoing_error_deg: 45
+reference_geometry_window_s: 0.16
+post_contact_balance_s: 0.6
+reset_joint_noise_rad: 0.01
+static_ball_offset_m: [0.06, 0.10]
+rolling_arrival_offset_m: [0.03, 0.06]
+alignment_radius_m: 0.25
+alignment_grid_m: 0.0125
+ball_mujoco:
+  sliding_friction: 0.1
+  solref: [0.02, 0.8]
+  margin_m: 0.001
+cases:
+  air: [sequence_3, sequence_10, strike_mean, replay_reward]
+  static_full: [sequence_3, sequence_10]
+  static_pre: [sequence_3, sequence_10, strike_mean, replay_reward, stand]
+  static_late: [sequence_3, sequence_10, strike_mean, replay_reward, stand]
+  static_offset: [sequence_3, sequence_10]
+  rolling: [sequence_3, sequence_10]
+  aligned_pre: [sequence_3, sequence_10]
+  aligned_late: [sequence_3, sequence_10]

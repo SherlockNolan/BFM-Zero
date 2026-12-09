@@ -16,6 +16,14 @@ POSE_AXES = {
 }
 
 
+def body_descendants(model, parent):
+    result = {parent}
+    for child, body_parent in enumerate(model.body_parentid):
+        if body_parent in result:
+            result.add(child)
+    return result
+
+
 class G1Simulation:
     def __init__(self, model, control, cfg, *, ground_height=None):
         self.model = model
@@ -66,11 +74,7 @@ class G1Simulation:
         self.substep_observer = None
 
     def _descendants(self, parent):
-        result = {parent}
-        for child, body_parent in enumerate(self.model.body_parentid):
-            if body_parent in result:
-                result.add(child)
-        return result
+        return body_descendants(self.model, parent)
 
     def _ground_load(self):
         load = np.zeros(6)

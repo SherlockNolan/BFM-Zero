@@ -1,0 +1,28 @@
+{
+  "checkpoint": "/home/mole/.local/share/BFM-Zero/outputs/q1_bfm_zero/20261207T111323Z_seed4728_6c28c553/checkpoint/model",
+  "replay": "/home/mole/.local/share/BFM-Zero/outputs/q1_bfm_zero/20261207T111323Z_seed4728_6c28c553/checkpoint/buffers/train/buffer.hdf5",
+  "inference_seed": 4728,
+  "successor_samples": 768,
+  "onnx_parity": {
+    "actor_max_abs": 3.337860107421875e-06,
+    "backward_max_abs": 7.331371307373047e-06
+  },
+  "actor_input": [
+    "state:50",
+    "last_action:22",
+    "history_actor:288",
+    "latent:256"
+  ],
+  "source_model_bytes": 3340439268,
+  "sha256": {
+    "actor.onnx": "7a59975e57e395fcac19ca0896fbdb02b5c50870558c72c4701192127266046b",
+    "backward.onnx": "fed89c01f87f3acd7bc14dea579c15affc78becb3b51165fb50313f9226696ab",
+    "successor_states.npz": "d1f0e82f8fa48daa2068225efaf17542b0a9e77983613fb96f841d51da802cac",
+    "deploy_policy.yaml": "0dc29f23b10b0c201f04a93be74900abdab771b6706b7adfe77d8d28391580ef"
+  },
+  "train_status": {
+    "time": 200003584,
+    "replay_format": "explicit_successor_v1",
+    "learner_updates": 781072
+  }
+}

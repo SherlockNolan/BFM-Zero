@@ -1,0 +1,45 @@
+physics_dt: 0.005
+control_dt: 0.02
+ball_radius_m: 0.11
+ball_mass_kg: 0.4
+fall_height_m: 0.45
+fall_torso_up: 0.5
+fall_hold_s: 0.2
+late_lead_s: 0.24
+cases:
+  aligned_full: [sequence_3, sequence_8]
+  aligned_pre: [sequence_3]
+  aligned_late: [sequence_3, sequence_8, strike_mean, replay_reward, stand]
+  static_late: [sequence_3]
+
+# Joint order in the native 29-DoF PAiD NPZ files, which do not store names.
+native_joint_names:
+  - left_hip_pitch_joint
+  - right_hip_pitch_joint
+  - waist_yaw_joint
+  - left_hip_roll_joint
+  - right_hip_roll_joint
+  - waist_roll_joint
+  - left_hip_yaw_joint
+  - right_hip_yaw_joint
+  - waist_pitch_joint
+  - left_knee_joint
+  - right_knee_joint
+  - left_shoulder_pitch_joint
+  - right_shoulder_pitch_joint
+  - left_ankle_pitch_joint
+  - right_ankle_pitch_joint
+  - left_shoulder_roll_joint
+  - right_shoulder_roll_joint
+  - left_ankle_roll_joint
+  - right_ankle_roll_joint
+  - left_shoulder_yaw_joint
+  - right_shoulder_yaw_joint
+  - left_elbow_joint
+  - right_elbow_joint
+  - left_wrist_roll_joint
+  - right_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - right_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  - right_wrist_yaw_joint

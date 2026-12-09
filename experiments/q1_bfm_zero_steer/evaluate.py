@@ -63,8 +63,8 @@ def heading(data):
     return np.arctan2(data.xmat[1, 3], data.xmat[1, 0])
 
 
-def load_model(scene, control, cfg):
-    # Match the flat, repaired Q1 GetUp model and its actuator calibration.
+def q1_scene_spec(scene):
+    """Apply the self-contact setup used by the flat Q1 evaluations."""
     spec = mj.MjSpec.from_file(str(scene))
     world = yaml.safe_load(WORLD.read_text())["world"]
     for geom in spec.geoms:
@@ -73,7 +73,12 @@ def load_model(scene, control, cfg):
             geom.conaffinity |= world["self_contact_bit"]
     for first, second in world["collision_exclusions"]:
         spec.add_exclude(bodyname1=first, bodyname2=second)
-    model = spec.compile()
+    return spec
+
+
+def load_model(scene, control, cfg):
+    # Match the flat, repaired Q1 GetUp model and its actuator calibration.
+    model = q1_scene_spec(scene).compile()
     names = [model.joint(i).name for i in range(1, model.njnt)]
     if (model.nq, model.nv, model.nu) != (29, 28, 22) or names != control["policy_joint_names"]:
         raise ValueError("The replay, actor and MuJoCo scene must use the trained Q1 joint order")
